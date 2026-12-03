@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TeenEagle Practice Camp</title><style>body{margin:0}:root{--p:#6d28d9;--pd:#4c1d95;--pl:#ede9fe;--pk:#f472b6;--g:#16a34a;--r:#dc2626}
+.te *{box-sizing:border-box}.te{margin:0;font-family:"Comic Sans MS","Comic Neue",system-ui,sans-serif;background:linear-gradient(#f5f3ff,#ede9fe);color:#2e1065;min-height:100vh}
+.te .w{max-width:680px;margin:0 auto;padding:16px}
+.te h1{color:var(--pd);text-align:center;margin:8px 0}.te h2{color:var(--pd)}
+.te .card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 14px #6d28d933}
+.te button{font-family:inherit;font-size:18px;border:0;border-radius:14px;padding:12px 18px;background:var(--p);color:#fff;cursor:pointer;margin:4px 2px}
+.te button.s{background:var(--pl);color:var(--pd)}.te button.o{display:block;width:100%;text-align:left;background:#f5f3ff;color:#2e1065;border:2px solid #ddd6fe;margin:8px 0}
+.te button.o.ok{background:#dcfce7;border-color:var(--g)}.te button.o.no{background:#fee2e2;border-color:var(--r)}
+.te .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.te .big{font-size:40px;text-align:center}.te .bar{height:12px;background:#ddd6fe;border-radius:8px;overflow:hidden}.te .bar i{display:block;height:100%;background:var(--pk)}
+.te input{font-family:inherit;font-size:22px;padding:10px;border:2px solid #c4b5fd;border-radius:12px;width:100%;letter-spacing:1px}
+.te .note{font-size:14px;color:#6b21a8;text-align:center}.te .fb{font-size:18px;margin:8px 0;font-weight:bold}
+</style></head><body class="te"><div class="te"><div class="w" id="teapp"></div></div><script>window.TE_AUDIO={"Although it was raining, the children played outside.": "a01.mp3", "I have a sore throat, so I cannot sing today.": "a02.mp3", "I need a ruler to draw a straight line.": "a03.mp3", "If you study hard, you will pass the test.": "a04.mp3", "Lina walks to school with her friend Sara. It is cold today, so Lina wears a purple coat. In the first lesson, they paint pictures of the sea. After school, Lina goes to the library to borrow a book about dolphins.": "a05.mp3", "My cat is sleeping under the table.": "a06.mp3", "Noor wanted to win the spelling contest. Every evening she practised ten new words with her mother. On the day of the contest, she felt nervous, but she took a deep breath and spoke slowly. She did not win first place, but she was proud because she had done her best.": "a07.mp3", "Omar's grandmother makes soup every Friday. She uses carrots, potatoes and a little salt. Omar does not like onions, so she cuts them very small. After lunch, the whole family drinks tea and eats fresh dates.": "a08.mp3", "On Saturday, our class went on a trip to the museum. We travelled by bus for forty minutes. The guide showed us a giant dinosaur skeleton and some old coins. At noon, we ate sandwiches in the park next to the museum.": "a09.mp3", "Our English lesson starts at eight thirty.": "a10.mp3", "Penguins cannot fly, but they swim very well.": "a11.mp3", "Please close the window. It is very windy.": "a12.mp3", "She is taller than her sister, but her brother is the tallest.": "a13.mp3", "The giraffe is the tallest animal in the world. It eats leaves from tall trees, and its long neck helps it reach them. A baby giraffe can stand up only an hour after it is born. Giraffes sleep for just a few minutes at a time.": "a14.mp3", "The rabbit jumped over the fence and ran into the garden.": "a15.mp3", "The train to Riyadh leaves at a quarter past six.": "a16.mp3", "Turn left at the bank, and the post office is next to it.": "a17.mp3", "We packed our bags the night before the journey.": "a18.mp3", "Would you like some juice or some milk?": "a19.mp3", "You should drink eight glasses of water every day.": "a20.mp3", "beautiful": "a21.mp3", "breakfast": "a22.mp3", "competition": "a23.mp3", "dolphin": "a24.mp3", "elephant": "a25.mp3", "homework": "a26.mp3", "journey": "a27.mp3", "library": "a28.mp3", "museum": "a29.mp3", "vegetable": "a30.mp3"};
+// Practice closes after 5 days: Riyadh time, ends at the start of 8 Dec 2026.
+var END=new Date("2026-12-07T21:00:00Z");
+var D=[
+{n:1,title:"School Day",e:"🎒",items:[
+{t:"story",say:"Lina walks to school with her friend Sara. It is cold today, so Lina wears a purple coat. In the first lesson, they paint pictures of the sea. After school, Lina goes to the library to borrow a book about dolphins.",qs:[
+{q:"What does Lina wear?",o:["A purple coat","A blue hat","A red scarf"],a:0},
+{q:"What do the girls paint?",o:["Flowers","The sea","Their families"],a:1},
+{q:"Why does Lina go to the library?",o:["To meet Sara","To borrow a book","To paint"],a:1}]},
+{t:"pick",say:"I need a ruler to draw a straight line.",q:"What does the girl need?",o:["A ruler","A rubber","A sharpener"],a:0},
+{t:"pick",say:"Our English lesson starts at eight thirty.",q:"When does the lesson start?",o:["8:13","8:30","8:50"],a:1},
+{t:"pick",say:"Please close the window. It is very windy.",q:"Why close the window?",o:["It is hot","It is dark","It is windy"],a:2},
+{t:"spell",say:"library",h:"Where we borrow books"},
+{t:"spell",say:"homework",h:"Work you do at home"}]},
+{n:2,title:"Amazing Animals",e:"🦒",items:[
+{t:"story",say:"The giraffe is the tallest animal in the world. It eats leaves from tall trees, and its long neck helps it reach them. A baby giraffe can stand up only an hour after it is born. Giraffes sleep for just a few minutes at a time.",qs:[
+{q:"What helps the giraffe reach leaves?",o:["Its long neck","Its fast legs","Its big ears"],a:0},
+{q:"When can a baby giraffe stand?",o:["After one day","After one hour","After one week"],a:1},
+{q:"How long do giraffes sleep at a time?",o:["All night","Many hours","A few minutes"],a:2}]},
+{t:"pick",say:"The rabbit jumped over the fence and ran into the garden.",q:"Where did the rabbit go?",o:["Into the garden","Into the river","Into the house"],a:0},
+{t:"pick",say:"Penguins cannot fly, but they swim very well.",q:"What can penguins do well?",o:["Fly","Swim","Climb"],a:1},
+{t:"pick",say:"My cat is sleeping under the table.",q:"Where is the cat?",o:["On the table","Under the table","Behind the door"],a:1},
+{t:"spell",say:"elephant",h:"A very big grey animal"},
+{t:"spell",say:"dolphin",h:"A clever sea animal"}]},
+{n:3,title:"Food and Health",e:"🍎",items:[
+{t:"story",say:"Omar's grandmother makes soup every Friday. She uses carrots, potatoes and a little salt. Omar does not like onions, so she cuts them very small. After lunch, the whole family drinks tea and eats fresh dates.",qs:[
+{q:"When does grandmother make soup?",o:["Every Friday","Every Monday","Every morning"],a:0},
+{q:"Which food is NOT in the soup?",o:["Carrots","Potatoes","Rice"],a:2},
+{q:"What does the family eat after lunch?",o:["Cake","Fresh dates","Ice cream"],a:1}]},
+{t:"pick",say:"You should drink eight glasses of water every day.",q:"How many glasses of water?",o:["Six","Seven","Eight"],a:2},
+{t:"pick",say:"I have a sore throat, so I cannot sing today.",q:"What is the problem?",o:["A sore throat","A headache","A cold foot"],a:0},
+{t:"pick",say:"Would you like some juice or some milk?",q:"What is the speaker doing?",o:["Offering a drink","Asking the time","Giving advice"],a:0},
+{t:"spell",say:"vegetable",h:"Carrots and potatoes are this"},
+{t:"spell",say:"breakfast",h:"The first meal of the day"}]},
+{n:4,title:"Trips and Places",e:"🚌",items:[
+{t:"story",say:"On Saturday, our class went on a trip to the museum. We travelled by bus for forty minutes. The guide showed us a giant dinosaur skeleton and some old coins. At noon, we ate sandwiches in the park next to the museum.",qs:[
+{q:"How did the class travel?",o:["By train","By bus","By car"],a:1},
+{q:"What did they see at the museum?",o:["A dinosaur skeleton","A real tiger","A space rocket"],a:0},
+{q:"Where did they eat lunch?",o:["At school","In a restaurant","In the park"],a:2}]},
+{t:"pick",say:"Turn left at the bank, and the post office is next to it.",q:"Where is the post office?",o:["Next to the bank","Opposite the park","Behind the school"],a:0},
+{t:"pick",say:"The train to Riyadh leaves at a quarter past six.",q:"When does the train leave?",o:["6:15","6:45","5:45"],a:0},
+{t:"pick",say:"We packed our bags the night before the journey.",q:"When did they pack?",o:["The night before","In the morning","On the train"],a:0},
+{t:"spell",say:"museum",h:"A place with old and special things"},
+{t:"spell",say:"journey",h:"A long trip"}]},
+{n:5,title:"Eagle Challenge",e:"🦅",items:[
+{t:"story",say:"Noor wanted to win the spelling contest. Every evening she practised ten new words with her mother. On the day of the contest, she felt nervous, but she took a deep breath and spoke slowly. She did not win first place, but she was proud because she had done her best.",qs:[
+{q:"How often did Noor practise?",o:["Every evening","Once a week","Only on Friday"],a:0},
+{q:"How did Noor feel before the contest?",o:["Bored","Nervous","Angry"],a:1},
+{q:"Why was Noor proud?",o:["She won first place","She did her best","She got a gift"],a:1}]},
+{t:"pick",say:"Although it was raining, the children played outside.",q:"What did the children do?",o:["Stayed inside","Played outside","Went to bed"],a:1},
+{t:"pick",say:"She is taller than her sister, but her brother is the tallest.",q:"Who is the tallest?",o:["Her sister","Her brother","She is"],a:1},
+{t:"pick",say:"If you study hard, you will pass the test.",q:"What will happen if you study hard?",o:["You will pass","You will sleep","You will be late"],a:0},
+{t:"spell",say:"beautiful",h:"Very pretty"},
+{t:"spell",say:"competition",h:"A contest. You try to win it"}]}];
+var app=document.getElementById("teapp"),st={},lang=null;
+var cur_audio=null;
+function snd(m){var f=document.getElementById("snd");if(f)f.textContent=m}
+function say(t,slow){var d=window.TE_AUDIO&&window.TE_AUDIO[t];
+if(!d){snd("Sound file missing");return say_old(t,slow)}
+try{if(cur_audio){cur_audio.pause()}var a=new Audio(d);a.playbackRate=slow?0.7:1;a.preservesPitch=true;cur_audio=a;
+a.onended=function(){snd("✔ Done. Press Play to hear again.")};a.onerror=function(){snd("Sound error");say_old(t,slow)};
+var p=a.play();snd("🔊 Playing...");if(p&&p.catch)p.catch(function(){snd("Tap Play again to hear the sound.")})}catch(e){snd("Sound error");say_old(t,slow)}}
+function say_old(t,slow){if(!window.speechSynthesis){document.getElementById("fb")&&(document.getElementById("fb").textContent="No sound on this browser. Try Chrome.");return}
+speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=slow?0.6:0.85;
+var v=speechSynthesis.getVoices().filter(function(x){return /en[-_]US|en[-_]GB/.test(x.lang)});if(v[0])u.voice=v[0];speechSynthesis.speak(u)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function home(){if(cur_audio)cur_audio.pause();var left=Math.ceil((END-new Date())/864e5);
+if(left<=0){app.innerHTML='<div class="card"><div class="big">🦅</div><h2>Practice camp is closed</h2><p>The 5 days are over. Great work, eagles! Ask Mrs. Ghada for the next steps.</p></div>';return}
+var h='<h1>🦅 TeenEagle Practice Camp</h1><p class="note">Listen, think, solve! Open until 8 December 2026 ('+left+' day'+(left>1?'s':'')+' left)</p><div class="card"><b>How it works:</b><br>1. Pick a day. 2. Press 🔊 to listen. 3. Choose the answer or type the word. You can listen again.</div><div class="days">';
+D.forEach(function(d,i){var s=st[i];h+='<button onclick="start('+i+')" style="padding:18px"><span style="font-size:34px">'+d.e+'</span><br>Day '+d.n+'<br><small>'+d.title+'</small>'+(s!=null?'<br><small>⭐ '+s.sc+'/'+s.tot+'</small>':'')+'</button>'}) ;
+app.innerHTML=h+'</div><p class="note">Made by Mrs. Ghada for Grade 5 and 6 eagles 💜</p>'}
+var cur,qi,qs,sc;
+function flat(d){var a=[];d.items.forEach(function(it){if(it.t=="story")it.qs.forEach(function(q,k){a.push({t:"mc",say:it.say,q:q.q,o:q.o,a:q.a,story:true,first:k==0})});else a.push(it)});return a}
+function start(i){cur=i;qs=flat(D[i]);qi=0;sc=0;show()}
+function show(){if(cur_audio)cur_audio.pause();if(qi>=qs.length){var tot=qs.length;st[cur]={sc:sc,tot:tot};var m=sc>=tot*.8?"🌟 Eagle level! Amazing!":sc>=tot*.5?"👏 Good job! Try again to fly higher!":"💪 Keep practising. Listen again and you will get it!";
+app.innerHTML='<div class="card"><div class="big">🦅</div><h2>Day '+D[cur].n+' finished</h2><div class="big">'+sc+' / '+tot+'</div><p style="text-align:center">'+m+'</p><button onclick="start('+cur+')">Try again</button><button class="s" onclick="home()">Home</button></div>';return}
+var q=qs[qi],h='<div class="card"><div class="bar"><i style="width:'+(qi/qs.length*100)+'%"></div><p class="note">Day '+D[cur].n+' · Question '+(qi+1)+' of '+qs.length+'</p>';
+if(q.t=="spell"){h+='<h2>✍️ Listen and spell</h2><button onclick="say(qs[qi].say)">🔊 Play word</button><button class="s" onclick="say(qs[qi].say,1)">🐢 Slow</button><p>Hint: '+esc(q.h)+'</p><input id="sp" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type here"><button onclick="chkS()">Check</button><div class="note" id="snd"></div><div class="fb" id="fb"></div>'}
+else{h+='<h2>🎧 '+(q.story?'Listen to the story':'Listen')+'</h2><button onclick="say(qs[qi].say)">🔊 Play</button><button class="s" onclick="say(qs[qi].say,1)">🐢 Slow</button><p><b>'+esc(q.q)+'</b></p>';
+q.o.forEach(function(o,k){h+='<button class="o" onclick="pick(this,'+k+')">'+esc(o)+'</button>'});h+='<div class="note" id="snd"></div><div class="fb" id="fb"></div>'}
+app.innerHTML=h+'<button class="s" onclick="home()">Home</button></div>';}
+function nextBtn(){document.getElementById("fb").insertAdjacentHTML("afterend",'<button onclick="qi++;show()">Next ➜</button>')}
+function pick(b,k){var q=qs[qi],bs=document.querySelectorAll(".o");if(bs[0].disabled)return;bs.forEach(function(x){x.disabled=true});
+if(k==q.a){sc++;b.classList.add("ok");fb.textContent="✅ Correct!"}else{b.classList.add("no");bs[q.a].classList.add("ok");fb.textContent="❌ The answer is: "+q.o[q.a]}nextBtn()}
+function chkS(){var q=qs[qi],v=document.getElementById("sp");if(v.disabled)return;v.disabled=true;if(v.value.trim().toLowerCase()==q.say){sc++;fb.textContent="✅ Perfect spelling!"}else fb.textContent="❌ Correct spelling: "+q.say;nextBtn()}
+home();
+
+Object.assign(window,{say:say,start:start,pick:pick,chkS:chkS,home:home});Object.defineProperty(window,'qi',{get:function(){return qi},set:function(v){qi=v},configurable:true});Object.defineProperty(window,'qs',{get:function(){return qs},configurable:true});
+</script></body></html>
