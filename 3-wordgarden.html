@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wildflower Word Garden - Grade 5-A</title>
+<style>
+:root{
+  --green:#50984A; --ltgreen:#90C15A; --amber:#FEAC00; --purple:#C67CFB; --crimson:#BC003F;
+  --cream:#FFFDF4; --ink:#3a2f2f;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:'Comic Sans MS','Chalkboard SE','Comic Neue',cursive,sans-serif;
+  background:linear-gradient(160deg,#FFFDF4 0%,#F3F9E8 45%,#FBEFFB 100%);
+  color:var(--ink); min-height:100vh; overflow-x:hidden;
+}
+.screen{display:none; min-height:100vh; padding:24px 16px 80px; position:relative; z-index:5;}
+.screen.active{display:flex; flex-direction:column; align-items:center;}
+h1{font-size:clamp(28px,5vw,52px); color:var(--green); text-align:center; text-shadow:2px 2px 0 #fff;}
+h2{color:var(--crimson); text-align:center;}
+.tag{font-size:clamp(15px,2.2vw,22px); color:#7a6a8a; text-align:center; margin-top:6px;}
+.btn{
+  font-family:inherit; border:none; cursor:pointer; border-radius:999px;
+  padding:16px 34px; font-size:clamp(17px,2.4vw,24px); font-weight:bold; color:#fff;
+  background:var(--green); box-shadow:0 5px 0 rgba(0,0,0,.18); transition:transform .12s, box-shadow .12s;
+}
+.btn:hover{transform:translateY(-2px) scale(1.03);} .btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.18);}
+.btn.purple{background:var(--purple);} .btn.amber{background:var(--amber); color:#5a3d00;}
+.btn.crimson{background:var(--crimson);} .btn.ltgreen{background:var(--ltgreen); color:#2f4d17;}
+.btn.small{padding:9px 20px; font-size:16px;}
+.menu{display:flex; flex-direction:column; gap:18px; margin-top:34px; width:min(430px,92vw);}
+.card{
+  background:#fff; border-radius:26px; padding:26px 22px; width:min(760px,94vw);
+  box-shadow:0 10px 30px rgba(80,152,74,.18); border:4px solid var(--ltgreen); position:relative;
+}
+.qnum{color:var(--purple); font-weight:bold; font-size:15px; letter-spacing:1px;}
+.round-banner{
+  background:linear-gradient(90deg,var(--amber),var(--purple)); color:#fff; border-radius:18px;
+  padding:14px 20px; text-align:center; font-size:clamp(18px,3vw,26px); font-weight:bold; margin-bottom:16px;
+  box-shadow:0 6px 16px rgba(198,124,251,.35);
+}
+.qtext{font-size:clamp(19px,3vw,27px); margin:12px 0 20px; text-align:center; line-height:1.45;}
+.qtext .blank{color:var(--crimson); font-weight:bold;}
+.qtext .word{font-size:clamp(26px,4.5vw,40px); color:var(--green); font-weight:bold; letter-spacing:2px;}
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media(max-width:560px){.opts{grid-template-columns:1fr;}}
+.opt{
+  font-family:inherit; font-size:clamp(16px,2.6vw,22px); padding:15px 14px; border-radius:18px;
+  border:3px solid var(--ltgreen); background:#F7FBEF; cursor:pointer; font-weight:bold; color:var(--ink);
+  transition:transform .1s;
+}
+.opt:hover{transform:scale(1.03); border-color:var(--green);}
+.opt.correct{background:var(--ltgreen); border-color:var(--green); animation:pop .45s;}
+.opt.wrong{background:#ffdfe8; border-color:var(--crimson); animation:shake .4s;}
+.opt:disabled{cursor:default;}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ask-row{display:flex; justify-content:center; gap:10px; margin-top:18px; flex-wrap:wrap; align-items:center;}
+.picked-chip{
+  background:var(--purple); color:#fff; border-radius:999px; padding:9px 22px; font-size:18px; font-weight:bold;
+  box-shadow:0 4px 10px rgba(198,124,251,.4); animation:pop .5s;
+}
+.progress-bar{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:14px 0 4px; min-height:34px; font-size:26px;}
+.progress-bar .bud{filter:grayscale(1); opacity:.35;}
+.garden-strip{margin-top:10px; font-size:15px; color:#7a6a8a; text-align:center;}
+.praise{
+  position:fixed; left:50%; top:34%; transform:translate(-50%,-50%); z-index:60; pointer-events:none;
+  font-size:clamp(34px,7vw,64px); font-weight:bold; color:var(--crimson);
+  text-shadow:3px 3px 0 #fff, -2px -2px 0 #fff; animation:praiseUp 1.6s ease forwards; white-space:nowrap;
+}
+@keyframes praiseUp{0%{opacity:0; transform:translate(-50%,-30%) scale(.4);}20%{opacity:1; transform:translate(-50%,-50%) scale(1.15);}70%{opacity:1;}100%{opacity:0; transform:translate(-50%,-90%) scale(1);}}
+.confetto{position:fixed; top:-30px; z-index:70; pointer-events:none; font-size:22px; animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg); opacity:.7;}}
+.butterfly{position:fixed; z-index:40; pointer-events:none; font-size:30px; transition:none; will-change:transform;}
+.butterfly .wing{display:inline-block; animation:flutter .5s ease-in-out infinite alternate;}
+@keyframes flutter{from{transform:scaleX(1) rotate(-6deg);}to{transform:scaleX(.75) rotate(6deg);}}
+.float-flower{position:fixed; z-index:1; pointer-events:none; opacity:.16; animation:sway 7s ease-in-out infinite alternate;}
+@keyframes sway{from{transform:rotate(-9deg) translateY(0);}to{transform:rotate(9deg) translateY(-16px);}}
+#muteBtn{position:fixed; top:14px; right:14px; z-index:80; font-size:24px; background:#fff; border:3px solid var(--amber);
+  border-radius:50%; width:54px; height:54px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.15);}
+#wheelModal{display:none; position:fixed; inset:0; z-index:90; background:rgba(58,47,47,.55); align-items:center; justify-content:center; flex-direction:column; padding:12px;}
+#wheelModal.open{display:flex;}
+.wheel-wrap{background:#fff; border-radius:28px; padding:20px; text-align:center; border:5px solid var(--amber); max-width:96vw;}
+canvas#wheel{max-width:min(420px,86vw); height:auto;}
+#wheelResult{font-size:clamp(24px,4.5vw,38px); font-weight:bold; color:var(--crimson); min-height:48px; margin-top:8px;}
+.used-names{font-size:13px; color:#9b8ba8; margin-top:8px; max-width:420px;}
+.celebration{text-align:center;}
+.big-emoji{font-size:64px; animation:pop .6s;}
+select{font-family:inherit; font-size:19px; padding:10px 16px; border-radius:14px; border:3px solid var(--purple); background:#fff; margin:12px;}
+.certificate{
+  width:min(880px,94vw); aspect-ratio:1.414; background:linear-gradient(150deg,#FFFDF4,#FDF3E3);
+  border:10px solid var(--green); outline:6px solid var(--amber); outline-offset:-22px; border-radius:8px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  padding:5%; position:relative; box-shadow:0 14px 40px rgba(80,152,74,.25); margin:16px 0;
+}
+.certificate h2{color:var(--green); font-size:clamp(20px,3.6vw,38px); letter-spacing:2px;}
+.cert-line{color:#8a7a95; font-size:clamp(12px,1.9vw,18px); margin-top:6px;}
+.cert-name{font-size:clamp(26px,5vw,50px); color:var(--crimson); font-weight:bold; margin:10px 0; border-bottom:3px dashed var(--amber); padding:0 22px 6px;}
+.cert-reason{font-size:clamp(13px,2.2vw,20px); color:var(--ink); max-width:80%; line-height:1.5;}
+.cert-sign{margin-top:3%; display:flex; justify-content:space-between; width:78%; font-size:clamp(11px,1.8vw,17px); color:#6a5a75;}
+.cert-sign b{color:var(--purple); font-size:clamp(13px,2.2vw,20px);}
+.cert-flower{position:absolute; font-size:clamp(22px,4vw,40px);}
+.footer-note{position:fixed; bottom:10px; left:0; right:0; text-align:center; font-size:13px; color:#a493b0; z-index:2;}
+@media print{
+  body *{visibility:hidden;} .certificate, .certificate *{visibility:visible;}
+  .certificate{position:fixed; inset:0; margin:0; width:100vw; border-width:14px;}
+  .no-print{display:none !important;}
+}
+</style>
+</head>
+<body>
+<button id="muteBtn" class="no-print" title="Sound on/off">🔊</button>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div style="font-size:52px; margin-top:20px;">🌸🦋🌼</div>
+  <h1>The Wildflower Word Garden</h1>
+  <div class="tag">Grade 5-A &bull; Roots &amp; Affixes + Open Syllables &bull; Play, bloom and grow! 🌷</div>
+  <div class="menu">
+    <button class="btn crimson" onclick="startGame('roots')">🌹 Roots &amp; Affixes: Root Rescue</button>
+    <button class="btn" onclick="startGame('syl')">🌼 Open Syllables: Syllable Splash</button>
+    <button class="btn purple" onclick="openWheel()">🎡 Magic Name Wheel</button>
+    <button class="btn amber" onclick="showScreen('certScreen')">🏅 Certificate Garden</button>
+  </div>
+  <div class="tag" style="margin-top:30px;">Mrs. Ghada Elsayed - English Teacher 💜</div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quiz">
+  <div class="card">
+    <div class="round-banner" id="roundBanner"></div>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="qnum" id="qnum"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="ask-row no-print">
+      <button class="btn purple small" onclick="openWheel()">🎡 Pick who answers</button>
+      <span id="pickedChip"></span>
+    </div>
+  </div>
+  <div class="garden-strip" id="gardenStrip">🌱 Our class garden is waiting to bloom...</div>
+  <div style="margin-top:16px;"><button class="btn ltgreen small no-print" onclick="showScreen('home')">🏠 Home</button></div>
+</div>
+
+<!-- CELEBRATION -->
+<div class="screen" id="celebrate">
+  <div class="card celebration">
+    <div class="big-emoji">🎉🌸🦋🌼🎉</div>
+    <h2 id="celebTitle">You did it, Grade 5-A!</h2>
+    <p style="font-size:20px; margin:14px 0;" id="celebText"></p>
+    <div class="progress-bar" id="celebGarden" style="font-size:34px;"></div>
+    <div class="ask-row no-print" style="margin-top:20px;">
+      <button class="btn amber" onclick="showScreen('certScreen')">🏅 Get a certificate</button>
+      <button class="btn purple" id="nextGameBtn">▶ Next game</button>
+      <button class="btn ltgreen" onclick="showScreen('home')">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- CERTIFICATE -->
+<div class="screen" id="certScreen">
+  <h2 class="no-print">🏅 Certificate Garden</h2>
+  <div class="tag no-print">Choose a star student, then print or take a screenshot! 🌸</div>
+  <select id="certName" class="no-print" onchange="renderCert()"></select>
+  <div class="certificate" id="certCard">
+    <span class="cert-flower" style="top:14px; left:16px;">🌸</span>
+    <span class="cert-flower" style="top:14px; right:16px;">🌼</span>
+    <span class="cert-flower" style="bottom:14px; left:16px;">🌷</span>
+    <span class="cert-flower" style="bottom:14px; right:16px;">🌻</span>
+    <span class="cert-flower" style="top:44%; left:3%;">🦋</span>
+    <span class="cert-flower" style="top:44%; right:3%;">🦋</span>
+    <h2>🌸 Certificate of Achievement 🌸</h2>
+    <div class="cert-line">The Wildflower Word Garden proudly blooms for</div>
+    <div class="cert-name" id="certNameOut">Our Star</div>
+    <div class="cert-reason">for wonderful work with <b>Roots &amp; Affixes</b> and <b>Open Syllables</b>.<br>
+    You are amazing - keep growing, keep blooming! 🌷</div>
+    <div class="cert-sign">
+      <span>Date: ______________</span>
+      <span><b>Mrs. Ghada Elsayed</b><br>English Teacher</span>
+    </div>
+  </div>
+  <div class="ask-row no-print">
+    <button class="btn crimson small" onclick="window.print()">🖨️ Print</button>
+    <button class="btn ltgreen small" onclick="showScreen('home')">🏠 Home</button>
+  </div>
+</div>
+
+<!-- WHEEL MODAL -->
+<div id="wheelModal" class="no-print">
+  <div class="wheel-wrap">
+    <h2 style="color:var(--green);">🎡 Magic Name Wheel 🎡</h2>
+    <canvas id="wheel" width="440" height="440"></canvas>
+    <div id="wheelResult">&nbsp;</div>
+    <div class="ask-row">
+      <button class="btn crimson" id="spinBtn" onclick="spinWheel()">Spin! 🌟</button>
+      <button class="btn ltgreen small" onclick="closeWheel()">Close</button>
+      <button class="btn amber small" onclick="resetNames()">↺ All names again</button>
+    </div>
+    <div class="used-names" id="usedNames"></div>
+  </div>
+</div>
+
+<div class="footer-note no-print">Mrs. Ghada Elsayed - English Teacher | Grade 5-A 🌸</div>
+<script>
+const NAMES=["Kayan","Elin","Meessan","Leen","Lana","Farah","Fajr","Ghazal","Gala","Ghanad","Rose","Reem","Suad","Sofana","Taj","Almas"];
+const PRAISE=["Wow! 🌟","Nice! 🌸","You're amazing! 🦋","Brilliant! 🌼","Super star! ⭐","Fantastic! 🌷","Well done! 🌻","You bloomed! 🌺","Wonderful! 💜","Excellent! 🎉"];
+const GAMES={
+roots:{title:"Root Rescue",rounds:[
+ {name:"Round 1: Root Power 🌱",qs:[
+  {q:"What does the root <b>mot / mov</b> mean?",o:["move","carry","before","not"],a:0},
+  {q:"What does the root <b>port</b> mean?",o:["carry","move","before","happy"],a:0},
+  {q:"What does the prefix <b>fore-</b> mean?",o:["after","before","not","again"],a:1},
+  {q:"What does the root <b>con</b> mean?",o:["not","away","with / together","before"],a:2},
+  {q:"<b>motivated</b> means...",o:["able to be carried","moved to act, eager to do it","said before","not moving"],a:1},
+  {q:"<b>portable</b> means...",o:["able to be carried","full of ports","moving fast","very important"],a:0},
+  {q:"<b>remove</b> means...",o:["to carry in","to move away, take off","to tell before","to help grow"],a:1},
+  {q:"<b>important</b> means...",o:["easy to carry","carries weight, matters a lot","moves away","comes before"],a:1}]},
+ {name:"Round 2: Sentence Garden 🌷",qs:[
+  {q:"You <span class='blank'>______</span> a better world when you help someone in need.",o:["promote","remove","portable","import"],a:0},
+  {q:"Millions of people would be <span class='blank'>______</span> to do their own acts of kindness.",o:["portable","motivated","important","removed"],a:1},
+  {q:"Helping others is a <span class='blank'>______</span> because it makes the world a better place.",o:["motion","promote","contribution","support"],a:2},
+  {q:"His one act turned into a <span class='blank'>______</span> because it spread around the world.",o:["portable","support","import","movement"],a:3},
+  {q:"Kindness is <span class='blank'>______</span>; you can carry it with you everywhere.",o:["portable","motivated","important","remote"],a:0},
+  {q:"<span class='blank'>______</span> a classmate with schoolwork.",o:["Remove","Import","Support","Promote"],a:2},
+  {q:"It is important to <span class='blank'>______</span> barriers for those who are just starting their careers.",o:["remove","support","import","promote"],a:0}]},
+ {name:"Round 3: New Words Bloom 🌸",qs:[
+  {q:"<b>forefather</b> means...",o:["the front of the head","an ancestor, someone from before","to carry across","a movement"],a:1},
+  {q:"<b>forehead</b> means...",o:["the front part of the head, above the eyes","an old story","to warn early","a kind of flower"],a:0},
+  {q:"<b>foretell</b> means...",o:["to move away","to say what will happen before it happens","to carry in","to speak loudly"],a:1},
+  {q:"<b>immovable</b> means...",o:["moving quickly","able to move","not able to be moved","moving again"],a:2},
+  {q:"<b>import</b> means...",o:["to carry out","to carry in from another place or country","to move down","to tell before"],a:1},
+  {q:"<b>motions</b> means...",o:["still things","sounds","pictures","movements"],a:3},
+  {q:"<b>transport</b> means...",o:["to carry from one place to another","to stand still","to speak first","to move back"],a:0}]}]},
+syl:{title:"Syllable Splash",rounds:[
+ {name:"Round 1: Divide It ✂️",qs:[
+  {w:"hotel",o:["hot / el","ho / tel","hote / l"],a:1},
+  {w:"unit",o:["un / it","u / nit","uni / t"],a:1},
+  {w:"equal",o:["eq / ual","e / qual","equa / l"],a:1},
+  {w:"legal",o:["leg / al","le / gal","lega / l"],a:1},
+  {w:"label",o:["lab / el","la / bel","labe / l"],a:1},
+  {w:"photograph",o:["pho / tog / raph","phot / o / graph","pho / to / graph"],a:2},
+  {w:"student",o:["stud / ent","stu / dent","stude / nt"],a:1},
+  {w:"soloist",o:["sol / o / ist","so / lo / ist","solo / ist"],a:1},
+  {w:"maple",o:["map / le","ma / ple","mapl / e"],a:1},
+  {w:"meander",o:["meand / er","me / an / der","mea / nder"],a:1},
+  {w:"slogan",o:["slog / an","slo / gan","sloga / n"],a:1},
+  {w:"situation",o:["si / tu / a / tion","sit / u / a / tion","situ / a / tion"],a:1},
+  {w:"potato",o:["pot / a / to","po / ta / to","potat / o"],a:1},
+  {w:"video",o:["vid / eo","vi / de / o","vide / o"],a:1},
+  {w:"trial",o:["tri / al","tria / l","tr / ial"],a:0},
+  {w:"meteor",o:["met / eor","me / te / or","mete / or"],a:1}]},
+ {name:"Round 2: Open or Not? 🚪",qs:[
+  {q:"In <b>hotel</b> (ho / tel), the syllable <b>ho</b> is an open syllable.",o:["True ✅","False ❌"],a:0},
+  {q:"In <b>hotel</b>, the syllable <b>tel</b> is an open syllable.",o:["True ✅","False ❌"],a:1},
+  {q:"An open syllable ends in a <b>vowel</b> and the vowel is <b>long</b>.",o:["True ✅","False ❌"],a:0},
+  {q:"In <b>video</b> (vi / de / o), all three syllables are open.",o:["True ✅","False ❌"],a:0},
+  {q:"In <b>student</b> (stu / dent), the syllable <b>dent</b> is open.",o:["True ✅","False ❌"],a:1},
+  {q:"An open syllable can be anywhere in a word, like <b>hock / ey</b>.",o:["True ✅","False ❌"],a:0}]},
+ {name:"Round 3: Unscramble Magic ✨",qs:[
+  {q:"Unscramble: <span class='word'>a m o r j</span>",o:["major","moral","joker"],a:0},
+  {q:"Unscramble: <span class='word'>a e g t n</span>",o:["angel","agent","giant"],a:1},
+  {q:"Unscramble: <span class='word'>e d y a c</span>",o:["candy","decay","delay"],a:1},
+  {q:"Unscramble: <span class='word'>o l s u t</span>",o:["lotus","solar","soul"],a:0},
+  {q:"Unscramble: <span class='word'>f o l c a</span>",o:["flora","focal","float"],a:1},
+  {q:"Unscramble: <span class='word'>o r o b t</span>",o:["robot","orbit","root"],a:0},
+  {q:"Unscramble: <span class='word'>t o e n k</span>",o:["knot","token","tone"],a:1},
+  {q:"Unscramble: <span class='word'>c O o t r e b</span>",o:["October","Octoberly","robotec"],a:0},
+  {q:"Unscramble: <span class='word'>o r d e o</span>",o:["order","rodeo","door"],a:1}]}]}
+};
+/* ---------- state ---------- */
+let muted=false, curGame=null, roundIdx=0, qIdx=0, gardenCount=0;
+let flatQs=[], flatRoundOf=[], lastPicked=null, used=new Set();
+try{muted=localStorage.getItem('wwg-muted')==='1';}catch(e){}
+const muteBtn=document.getElementById('muteBtn');
+function setMuteIcon(){muteBtn.textContent=muted?'🔇':'🔊';}
+setMuteIcon();
+muteBtn.onclick=()=>{muted=!muted; setMuteIcon(); try{localStorage.setItem('wwg-muted',muted?'1':'0');}catch(e){} if(muted&&window.speechSynthesis) speechSynthesis.cancel();};
+
+/* ---------- sounds (WebAudio, generated in-browser) ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==='suspended')AC.resume(); return AC;}
+function tone(f,t0,dur,type,vol){if(muted)return; const c=ac(); if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(); o.type=type||'sine'; o.frequency.value=f;
+  const t=c.currentTime+t0; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.22,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05);}
+function sndCorrect(){[523,659,784,1047].forEach((f,i)=>tone(f,i*0.09,0.22,'triangle',0.25));}
+function sndWrong(){tone(220,0,0.25,'sine',0.18); tone(180,0.22,0.3,'sine',0.15);}
+function sndPick(){[660,880,1175].forEach((f,i)=>tone(f,i*0.08,0.18,'square',0.12));}
+function sndCelebrate(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*0.11,0.25,'triangle',0.25));}
+function sndTick(){tone(900,0,0.05,'square',0.08);}
+function speak(text){if(muted||!window.speechSynthesis)return; try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.95; u.pitch=1.25; speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- praise + confetti ---------- */
+function showPraise(text){const p=document.createElement('div'); p.className='praise'; p.textContent=text;
+  p.style.color=['#BC003F','#50984A','#C67CFB','#FEAC00'][Math.floor(Math.random()*4)];
+  document.body.appendChild(p); setTimeout(()=>p.remove(),1650);}
+function praise(say){const t=say||PRAISE[Math.floor(Math.random()*PRAISE.length)]; showPraise(t); speak(t.replace(/[^\x00-\x7F]/g,'').trim());}
+function confetti(n){const em=['🌸','🌼','🌷','🌻','🌺','💜','⭐','🦋'];
+  for(let i=0;i<(n||40);i++){const d=document.createElement('div'); d.className='confetto';
+    d.textContent=em[Math.floor(Math.random()*em.length)];
+    d.style.left=Math.random()*100+'vw'; d.style.animationDuration=(1.6+Math.random()*1.8)+'s';
+    d.style.fontSize=(14+Math.random()*20)+'px'; document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3800);}}
+
+/* ---------- butterflies (always on screen) ---------- */
+const flies=[];
+function makeButterflies(){const sizes=[26,32,38,30,34];
+  for(let i=0;i<5;i++){const b=document.createElement('div'); b.className='butterfly';
+    b.innerHTML='<span class="wing">🦋</span>'; b.style.fontSize=sizes[i]+'px';
+    document.body.appendChild(b);
+    flies.push({el:b,x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+      a:Math.random()*Math.PI*2,sp:0.4+Math.random()*0.7,ph:Math.random()*10});}}
+function flyLoop(t){flies.forEach(f=>{f.a+= (Math.sin(t/1400+f.ph)*0.02);
+    f.x+=Math.cos(f.a)*f.sp; f.y+=Math.sin(f.a)*f.sp*0.6 + Math.sin(t/300+f.ph)*0.5;
+    if(f.x<-50)f.x=innerWidth+40; if(f.x>innerWidth+50)f.x=-40;
+    if(f.y<-50)f.y=innerHeight+40; if(f.y>innerHeight+50)f.y=-40;
+    f.el.style.transform=`translate(${f.x}px,${f.y}px) scaleX(${Math.cos(f.a)<0?-1:1})`;});
+  requestAnimationFrame(flyLoop);}
+makeButterflies(); requestAnimationFrame(flyLoop);
+/* soft floating flowers in the background */
+[['🌸','4%','12%'],['🌼','88%','8%'],['🌷','6%','78%'],['🌻','90%','72%'],['🌺','46%','88%']].forEach(([e,l,tp],i)=>{
+  const d=document.createElement('div'); d.className='float-flower'; d.textContent=e;
+  d.style.left=l; d.style.top=tp; d.style.fontSize='70px'; d.style.animationDelay=(i*0.8)+'s'; document.body.appendChild(d);});
+
+/* ---------- screens ---------- */
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); window.scrollTo(0,0);}
+
+/* ---------- quiz engine ---------- */
+function startGame(key){curGame=key; flatQs=[]; flatRoundOf=[]; gardenCount=0;
+  GAMES[key].rounds.forEach((r,ri)=>r.qs.forEach(q=>{flatQs.push(q); flatRoundOf.push(r.name);}));
+  qIdx=0; renderQ(); showScreen('quiz');}
+function renderQ(){const total=flatQs.length, q=flatQs[qIdx];
+  document.getElementById('roundBanner').textContent=flatRoundOf[qIdx];
+  document.getElementById('qnum').textContent=`${GAMES[curGame].title} • Question ${qIdx+1} of ${total}`;
+  document.getElementById('qtext').innerHTML=q.w?`Divide the word into syllables:<br><span class="word">${q.w}</span>`:q.q;
+  const bar=document.getElementById('progressBar'); bar.innerHTML='';
+  for(let i=0;i<total;i++){const s=document.createElement('span'); s.textContent='🌸';
+    if(i>=qIdx)s.className='bud'; bar.appendChild(s);}
+  const box=document.getElementById('opts'); box.innerHTML='';
+  q.o.forEach((opt,i)=>{const b=document.createElement('button'); b.className='opt'; b.innerHTML=opt;
+    b.onclick=()=>answer(i,b); box.appendChild(b);});
+  document.getElementById('pickedChip').innerHTML=lastPicked?`<span class="picked-chip">🎤 ${lastPicked}, your turn!</span>`:'';
+  document.getElementById('gardenStrip').textContent=gardenCount>0
+    ?`🌸 Our class garden: ${gardenCount} flower${gardenCount>1?'s':''} bloomed!`:'🌱 Our class garden is waiting to bloom...';}
+function answer(i,btn){const q=flatQs[qIdx]; const all=[...document.querySelectorAll('.opt')];
+  if(i===q.a){btn.classList.add('correct'); all.forEach(b=>b.disabled=true);
+    gardenCount++; sndCorrect(); praise(); confetti(30);
+    setTimeout(()=>{qIdx++;
+      if(qIdx>=flatQs.length){finishGame();}else{renderQ();}},1500);}
+  else{btn.classList.add('wrong'); btn.disabled=true; sndWrong();
+    showPraise('Try again! 🌱'); speak('Try again, you can do it!');}}
+function finishGame(){sndCelebrate(); confetti(90);
+  const isRoots=curGame==='roots';
+  document.getElementById('celebTitle').textContent=isRoots?'Root Rescue complete! 🌹':'Syllable Splash complete! 🌼';
+  document.getElementById('celebText').textContent=isRoots
+    ?'You unlocked so many new words with roots and affixes. You are all word detectives! 🕵️‍♀️'
+    :'You divided words, found open syllables and unscrambled like magic! ✨';
+  const g=document.getElementById('celebGarden'); g.innerHTML='';
+  for(let i=0;i<Math.min(gardenCount,30);i++){const s=document.createElement('span'); s.textContent='🌸'; g.appendChild(s);}
+  const nb=document.getElementById('nextGameBtn');
+  nb.style.display=isRoots?'':'none';
+  nb.onclick=()=>startGame('syl');
+  praise("You're amazing!"); showScreen('celebrate');}
+
+/* ---------- certificate ---------- */
+const sel=document.getElementById('certName');
+sel.innerHTML=NAMES.map(n=>`<option>${n}</option>`).join('');
+function renderCert(){document.getElementById('certNameOut').textContent=sel.value;}
+renderCert();
+
+/* ---------- name wheel ---------- */
+const wheel=document.getElementById('wheel'), ctx=wheel.getContext('2d');
+const segColors=['#50984A','#90C15A','#FEAC00','#C67CFB','#BC003F'];
+let rot=0, spinning=false;
+function drawWheel(){const n=NAMES.length, R=220, c=R; ctx.clearRect(0,0,440,440);
+  for(let i=0;i<n;i++){const a0=rot+i*2*Math.PI/n, a1=a0+2*Math.PI/n;
+    ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,R-6,a0,a1); ctx.closePath();
+    ctx.fillStyle=segColors[i%5]; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
+    ctx.save(); ctx.translate(c,c); const mid=a0+Math.PI/n; ctx.rotate(mid);
+    ctx.fillStyle='#fff'; ctx.font='bold 17px "Comic Sans MS", sans-serif';
+    const name=NAMES[i]; ctx.globalAlpha=used.has(name)?0.35:1;
+    if(Math.cos(mid)<0){ctx.rotate(Math.PI); ctx.textAlign='left'; ctx.fillText(name,-(R-20),6);}
+    else{ctx.textAlign='right'; ctx.fillText(name,R-20,6);}
+    ctx.restore();}
+  ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.arc(c,c,34,0,7); ctx.fillStyle='#FFFDF4'; ctx.fill();
+  ctx.font='26px serif'; ctx.textAlign='center'; ctx.fillText('🌸',c,c+9);
+  ctx.beginPath(); ctx.moveTo(c-14,4); ctx.lineTo(c+14,4); ctx.lineTo(c,34); ctx.closePath();
+  ctx.fillStyle='#BC003F'; ctx.fill();}
+function openWheel(){document.getElementById('wheelModal').classList.add('open');
+  document.getElementById('wheelResult').innerHTML='&nbsp;'; drawWheel(); updateUsed(); sndPick();}
+function closeWheel(){document.getElementById('wheelModal').classList.remove('open');
+  document.getElementById('pickedChip').innerHTML=lastPicked&&document.getElementById('quiz').classList.contains('active')
+    ?`<span class="picked-chip">🎤 ${lastPicked}, your turn!</span>`:'';}
+function resetNames(){used.clear(); drawWheel(); updateUsed(); document.getElementById('wheelResult').innerHTML='Fresh garden! 🌱';}
+function updateUsed(){document.getElementById('usedNames').textContent=used.size
+  ?'Already picked: '+[...used].join(', ')+` (${used.size}/16)`:'All 16 names are in the wheel!';}
+function spinWheel(){if(spinning)return;
+  let pool=NAMES.filter(n=>!used.has(n));
+  if(!pool.length){used.clear(); pool=NAMES.slice();}
+  const winner=pool[Math.floor(Math.random()*pool.length)];
+  const winIdx=NAMES.indexOf(winner);
+  const target= -winIdx*(2*Math.PI/16) - Math.PI/2 - Math.PI/16;
+  const spins=5*2*Math.PI; const start=rot;
+  let delta=((target-start)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)+spins;
+  spinning=true; document.getElementById('spinBtn').disabled=true;
+  const dur=3600; let t0=null; let lastTick=-1; let done=false;
+  function finish(){if(done)return; done=true; rot=start+delta; drawWheel();
+    spinning=false; document.getElementById('spinBtn').disabled=false;
+    used.add(winner); lastPicked=winner; updateUsed();
+    document.getElementById('wheelResult').textContent='🌟 '+winner+'! 🌟';
+    sndPick(); confetti(35); praise(); speak('Your turn, '+winner+'!');}
+  function frame(t){if(done)return; if(t0===null)t0=t; const p=Math.min(Math.max((t-t0)/dur,0),1), e=1-Math.pow(1-p,3);
+    rot=start+delta*e;
+    if(Math.floor(rot/(Math.PI/16))!==lastTick){lastTick=Math.floor(rot/(Math.PI/16)); sndTick();}
+    drawWheel();
+    if(p<1)requestAnimationFrame(frame); else finish();}
+  requestAnimationFrame(frame);
+  setTimeout(finish,dur+150);}
+drawWheel();
+
+/* test hook: #quiz-roots-3 / #cert / #wheel jumps straight to a screen */
+(function(){const h=location.hash||'';
+  if(h.startsWith('#quiz-')){const g=h.split('-')[1]; startGame(g==='syl'?'syl':'roots');
+    const n=parseInt(h.split('-')[2]||'0'); if(n>0){qIdx=Math.min(n,flatQs.length-1); renderQ();}}
+  else if(h==='#cert')showScreen('certScreen');
+  else if(h==='#wheel')openWheel();
+  else if(h==='#celebrate'){curGame='syl'; gardenCount=16; finishGame();}})();
+</script>
+</body>
+</html>
