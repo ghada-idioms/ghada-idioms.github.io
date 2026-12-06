@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reef Helper or Reef Hurter?</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#0e2a4a;font-family:"Trebuchet MS",Verdana,system-ui,sans-serif;color:#fff;overflow:hidden}
+#app:before,#app:after{content:"";position:absolute;left:0;right:0;bottom:-20px;height:140%;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.35) 0 6px,transparent 7px),radial-gradient(circle,rgba(255,255,255,.25) 0 4px,transparent 5px);background-size:130px 190px,90px 140px;background-position:20px 0,60px 40px;animation:rise 14s linear infinite;z-index:1}
+#app:after{animation-duration:22s;background-size:170px 230px,110px 160px}
+@keyframes rise{to{transform:translateY(-190px)}}
+#app{position:relative;width:100%;max-width:520px;height:100%;margin:0 auto;background:linear-gradient(#1d6fb8,#2a9fd8 40%,#0f4c81);overflow:hidden}
+.screen{z-index:2;position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:52px 12px 12px;overflow:auto}
+.screen.on{display:flex}
+h1{font-size:30px;margin:6px 0;text-align:center;text-shadow:0 3px 0 #0b3a63}
+h2{margin:6px 0;text-align:center;text-shadow:0 2px 0 #0b3a63}
+p{font-size:17px;line-height:1.4;text-align:center;margin:6px 0}
+.btn{background:linear-gradient(#ffd6f5,#ff8fd8);color:#4a1fa8;border:0;border-radius:30px;padding:14px 26px;font-size:20px;font-weight:bold;box-shadow:0 5px 0 #b0449a;margin:8px;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b0449a}
+.btn.small{font-size:15px;padding:8px 16px}
+.chars{display:flex;gap:14px;justify-content:center;margin:10px 0;width:100%}
+.char{flex:1;max-width:200px;background:rgba(255,255,255,.15);border:4px solid #fff;border-radius:22px;padding:10px;text-align:center}
+.char b{display:block;font-size:24px}
+.char small{display:block;font-size:14px;opacity:.9}
+.char svg{width:100%;height:130px}
+#top{position:absolute;right:8px;top:8px;z-index:9;display:flex;gap:6px}
+#top button{width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:20px}
+#hud{width:100%;display:flex;align-items:center;gap:8px}
+#hud .t{flex:1;font-size:16px;font-weight:bold;text-align:center}
+.bar{width:100%;height:14px;background:rgba(0,0,0,.3);border-radius:10px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8fd8,#ffe27a);transition:width .25s}
+#turn{font-size:22px;font-weight:bold;margin:4px 0;padding:5px 18px;border-radius:20px;background:#fff;color:#0b3a63}
+/* ------- sea stage ------- */
+#sea{position:relative;width:100%;flex:1;min-height:430px;border-radius:20px;border:4px solid #fff;overflow:hidden;background:linear-gradient(#3aa7e0,#1263a8 70%,#0b3a63)}
+.fish{position:absolute;font-size:26px;opacity:.9;animation:swim 9s ease-in-out infinite alternate;pointer-events:none;z-index:1}
+@keyframes swim{from{transform:translateX(-10px) scaleX(1)}to{transform:translateX(46px) scaleX(1)}}
+.fish.rev{animation-name:swimr}
+@keyframes swimr{from{transform:translateX(10px) scaleX(-1)}to{transform:translateX(-46px) scaleX(-1)}}
+.zone{position:absolute;bottom:0;width:46%;height:62%;cursor:pointer;z-index:2;border-radius:26px 26px 0 0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;transition:box-shadow .2s,transform .2s;border:3px dashed rgba(255,255,255,.55);margin:0 2%}
+.zone:active{transform:scale(.97)}
+#zHappy{left:0;background:linear-gradient(rgba(64,224,160,.18),rgba(20,120,90,.35))}
+#zSad{right:0;background:linear-gradient(rgba(220,220,230,.14),rgba(90,100,120,.32))}
+.zone .lbl{font-size:17px;font-weight:bold;background:rgba(255,255,255,.92);border-radius:16px;padding:3px 10px;color:#0b3a63;text-align:center;line-height:1.15}
+.zone .sub{font-size:12px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #063;text-align:center;margin-top:2px}
+#zSad .sub{text-shadow:0 1px 2px #333}
+.zone .reef{width:100%;flex:1;display:flex;align-items:flex-end;justify-content:center}
+.zone .reef svg{width:92%;height:88%}
+.pile{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;min-height:26px;width:100%}
+.pile span{font-size:22px;animation:popin .4s}
+@keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
+.girls{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3;pointer-events:none}
+.girl{width:74px;transition:transform .4s,filter .3s;filter:grayscale(.4) opacity(.75)}
+.girl.me{filter:none;transform:scale(1.18) translateY(-6px);animation:bob 1.6s ease-in-out infinite}
+.girl small{display:block;text-align:center;font-size:12px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;margin-top:-6px}
+@keyframes bob{50%{transform:scale(1.18) translateY(-13px)}}
+.girl svg{width:100%;height:auto}
+/* ------- sort card ------- */
+#cardBox{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:62%;max-width:300px;z-index:4;transition:left .7s ease,top .7s ease,opacity .5s}
+.scard{background:#fff;color:#0b3a63;border-radius:18px;padding:12px 10px;text-align:center;font-size:19px;font-weight:bold;box-shadow:0 8px 0 rgba(0,0,0,.25);border:5px solid #8a5ee8}
+.scard .who{font-size:14px;font-weight:bold;margin-bottom:2px}
+.scard .e{font-size:52px;line-height:1.1}
+#fb{text-align:center;font-size:16px;font-weight:bold;min-height:44px;padding:5px 8px;text-shadow:0 1px 3px #000}
+.say{background:rgba(255,255,255,.95);color:#0b3a63;border-radius:16px;padding:10px 14px;font-size:17px;font-weight:bold;text-align:center;margin:6px 0;width:100%}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-50%) translateX(-8px)}75%{transform:translateX(-50%) translateX(8px)}}
+.conf{position:absolute;top:-20px;font-size:26px;animation:fall 3s linear forwards;pointer-events:none;z-index:8}
+@keyframes fall{to{transform:translateY(900px) rotate(360deg)}}
+.cert{background:#fffaf0;color:#0b3a63;border:10px double #b58a1b;border-radius:10px;padding:16px 10px;text-align:center;width:100%;margin:6px 0}
+.cert .big{font-size:30px;font-weight:bold;color:#7a3fd1}
+.cert .nm{font-size:38px;font-weight:bold;color:#c0399a;border-bottom:3px solid #b58a1b;display:inline-block;padding:0 14px;margin:6px 0}
+.cert p{color:#0b3a63;font-size:16px}
+.hint{font-size:14px;opacity:.95;text-align:center;margin:2px 0 6px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><button id="mute" aria-label="sound">🔊</button><button id="home" aria-label="home">🏠</button></div>
+ <div class="screen on" id="s-start">
+  <div style="font-size:56px;margin-top:16px">🤿🪸🐠</div>
+  <h1>Reef Helper or Reef Hurter?</h1>
+  <p>Ghina and Noof are diving in the ocean!<br>Help them sort the cards.</p>
+  <div class="chars">
+   <div class="char" id="chGhina"><b>Ghina</b><small>Purple Diver</small></div>
+   <div class="char" id="chNoof"><b>Noof</b><small>Pink Diver</small></div>
+  </div>
+  <p>💜 <b>Helper</b> cards go to <b>Happy Reefs</b> 🪸<br>🤍 <b>Hurter</b> cards go to <b>Sad Reefs</b> 🥀</p>
+  <button class="btn" id="startBtn">Dive in!</button>
+  <p style="font-size:14px;opacity:.9">🔊 Turn your sound on! iPhone: switch the silent button off 🔔</p>
+ </div>
+ <div class="screen" id="s-game">
+  <div id="hud"><div class="t" id="gTitle">Sort the cards!</div></div>
+  <div class="bar"><i id="gBar"></i></div>
+  <div id="turn">Ghina's turn</div>
+  <div class="hint">Tap Happy Reefs or Sad Reefs 👇</div>
+  <div id="sea">
+   <div id="cardBox"><div class="scard" id="scard"></div></div>
+   <div class="zone" id="zHappy">
+    <div class="lbl">🪸 Happy Reefs</div>
+    <div class="sub">helpers live here</div>
+    <div class="pile" id="pileH"></div>
+    <div class="reef" id="reefH"></div>
+   </div>
+   <div class="zone" id="zSad">
+    <div class="lbl">🥀 Sad Reefs</div>
+    <div class="sub">hurters go here</div>
+    <div class="pile" id="pileS"></div>
+    <div class="reef" id="reefS"></div>
+   </div>
+   <div class="girls">
+    <div class="girl" id="gGhina"><small>Ghina</small></div>
+    <div class="girl" id="gNoof"><small>Noof</small></div>
+   </div>
+  </div>
+  <div id="fb"></div>
+ </div>
+ <div class="screen" id="s-cert">
+  <div class="cert">
+   <div style="font-size:42px">🏆🪸</div>
+   <div class="big">Reef Guardians</div>
+   <p>Certificate of Honour</p>
+   <p>This certificate is proudly given to</p>
+   <div class="nm">Ghina</div><div style="font-size:24px;color:#0b3a63">and</div><div class="nm">Noof</div>
+   <p>You sorted every card and know how to help the reef.<br><b>Happy Reefs forever! 🪸🐠</b></p>
+   <div style="font-size:30px">🐠🐢🐙🪸🐬</div>
+   <p style="font-size:13px">Reef Rescue Team · Grade 5 Science</p>
+  </div>
+  <p style="font-size:14px">📸 Take a screenshot to keep your certificate!</p>
+  <button class="btn small" id="certAgain">Play again</button>
+ </div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var PLAYERS={
+ Ghina:{hair:"#5b2a86",suit:"#9b5de5",skin:"#f3c9a5"},
+ Noof:{hair:"#8a3b12",suit:"#ff6fb5",skin:"#e8b48a"}
+};
+var CARDS=[
+ {who:"Ghina",e:"🗑️",t:"Throw litter in the sea",side:"sad",why:"Litter makes the water dirty and corals sick."},
+ {who:"Noof",e:"💡",t:"Turn off lights to save energy",side:"happy",why:"Less energy means a cooler ocean."},
+ {who:"Ghina",e:"📸",t:"Stand on a coral to take a photo",side:"sad",why:"Touching can break corals."},
+ {who:"Noof",e:"🌱",t:"Grow baby corals in a nursery",side:"happy",why:"Then plant them on damaged reefs."},
+ {who:"Ghina",e:"⚓",t:"Drop a boat anchor on the reef",side:"sad",why:"Anchors can break corals."},
+ {who:"Noof",e:"♻️",t:"Use less plastic. Use the bin.",side:"happy",why:"Less trash gets into the sea."}
+];
+var muted=false, oceanGain=null, waveSrc=null, musicOn=null, timers=[];
+/* ---------- sound ---------- */
+var AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(AC&&AC.state==="suspended"){AC.resume();} return AC; }
+function tone(f,d,type,vol,when){
+ var a=ac(); if(!a||muted) return;
+ var t=a.currentTime+(when||0), o=a.createOscillator(), g=a.createGain();
+ o.type=type||"sine"; o.frequency.value=f;
+ g.gain.setValueAtTime(vol||0.15,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+0.02);
+}
+function sPop(){tone(660,.12,"triangle",.2);tone(990,.12,"triangle",.15,.05)}
+function sBad(){tone(160,.3,"sawtooth",.15)}
+function sWin(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,.35,"triangle",.2,i*.12)})}
+var notes=[523,587,659,784,880,784,659,587];
+function startOcean(){
+ var a=ac(); if(!a||waveSrc) return;
+ try{
+  var len=a.sampleRate*3, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0), last=0;
+  for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.5; }
+  waveSrc=a.createBufferSource(); waveSrc.buffer=buf; waveSrc.loop=true;
+  var lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=700;
+  var g=a.createGain(); g.gain.value=0.0;
+  var lfo=a.createOscillator(); lfo.frequency.value=0.13; var lg=a.createGain(); lg.gain.value=0.22;
+  lfo.connect(lg); lg.connect(g.gain); g.gain.value=0.3;
+  var lfo2=a.createOscillator(); lfo2.frequency.value=0.13; var lg2=a.createGain(); lg2.gain.value=350; lfo2.connect(lg2); lg2.connect(lp.frequency);
+  oceanGain=a.createGain(); oceanGain.gain.value=muted?0:1;
+  waveSrc.connect(lp); lp.connect(g); g.connect(oceanGain); oceanGain.connect(a.destination);
+  waveSrc.start(); lfo.start(); lfo2.start();
+ }catch(e){}
+}
+function startMusic(){
+ startOcean();
+ if(musicOn) return; var n=0;
+ musicOn=setInterval(function(){ if(!muted){ tone(notes[n%8],.5,"sine",.04); if(n%4===0) tone(notes[n%8]/2,.9,"triangle",.04);} n++; },520);
+}
+function unlockIOS(){
+ try{ var au=document.createElement("audio"); au.setAttribute("playsinline",""); au.loop=true;
+  au.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; var pr=au.play(); if(pr&&pr.catch)pr.catch(function(){}); }catch(e){}
+}
+$("mute").onclick=function(){muted=!muted;if(oceanGain)oceanGain.gain.value=muted?0:1;this.textContent=muted?"🔇":"🔊";if(!muted)sPop()};
+/* ---------- art ---------- */
+function avatar(p,swim){
+ var c=PLAYERS[p];
+ var legs=swim?'<path d="M40 118 q-14 10 -22 6" stroke="'+c.suit+'" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M80 118 q14 10 22 6" stroke="'+c.suit+'" stroke-width="10" fill="none" stroke-linecap="round"/>':'';
+ return '<svg viewBox="0 0 120 140"><circle cx="16" cy="30" r="5" fill="#fff" opacity=".6"/><circle cx="26" cy="14" r="3.5" fill="#fff" opacity=".6"/><ellipse cx="60" cy="118" rx="40" ry="18" fill="'+c.suit+'"/><rect x="86" y="86" width="14" height="42" rx="7" fill="#7ec8e3" stroke="#fff" stroke-width="3"/>'+legs+'<circle cx="60" cy="52" r="42" fill="'+c.hair+'"/><circle cx="60" cy="58" r="30" fill="'+c.skin+'"/><rect x="26" y="40" width="68" height="26" rx="13" fill="#bfe9ff" stroke="#fff" stroke-width="4" opacity=".85"/><circle cx="48" cy="55" r="4" fill="#222"/><circle cx="72" cy="55" r="4" fill="#222"/><path d="M50 72 Q60 82 70 72" stroke="#c0392b" stroke-width="3" fill="none"/><rect x="40" y="92" width="40" height="30" rx="14" fill="'+c.suit+'"/><circle cx="104" cy="22" r="6" fill="#fff" opacity=".7"/><circle cx="112" cy="8" r="4" fill="#fff" opacity=".7"/></svg>';
+}
+function coral(colorSet){
+ // branching coral svg in a palette; bleached uses pale grays
+ var c=colorSet;
+ return '<svg viewBox="0 0 100 100">'
+ +'<ellipse cx="50" cy="96" rx="46" ry="8" fill="'+c.rock+'"/>'
+ +'<path d="M50 94 v-22 M50 78 q-16 -4 -18 -20 M50 78 q16 -4 18 -20 M50 70 q-8 -10 -4 -24 M32 58 q-8 -2 -10 -12 M68 58 q8 -2 10 -12" stroke="'+c.a+'" stroke-width="7" fill="none" stroke-linecap="round"/>'
+ +'<path d="M20 94 v-14 M20 82 q-8 -2 -9 -10 M20 82 q8 -2 9 -10" stroke="'+c.b+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +'<path d="M80 94 v-14 M80 82 q-8 -2 -9 -10 M80 82 q8 -2 9 -10" stroke="'+c.c+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +'<circle cx="50" cy="46" r="6" fill="'+c.a+'"/><circle cx="32" cy="55" r="4.5" fill="'+c.a+'"/><circle cx="68" cy="55" r="4.5" fill="'+c.a+'"/>'
+ +'<circle cx="14" cy="70" r="4" fill="'+c.b+'"/><circle cx="88" cy="70" r="4" fill="'+c.c+'"/>'
+ +'</svg>';
+}
+var HAPPY={a:"#ff5e8a",b:"#ff9f43",c:"#a55eea",rock:"#8a6f55"};
+var SAD={a:"#dfe3e8",b:"#c9ced6",c:"#e8eaee",rock:"#6f6f6f"};
+/* ---------- helpers ---------- */
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function confetti(){
+ var app=$("app"), e=["🎉","⭐","💜","🪸","✨","🐠"];
+ for(var i=0;i<30;i++){var c=document.createElement("div");c.className="conf";c.textContent=pick(e);c.style.left=rnd(0,95)+"%";c.style.animationDelay=rnd(0,1.5)+"s";app.appendChild(c);(function(c){setTimeout(function(){c.remove()},5000)})(c);}
+}
+function progress(p){ $("gBar").style.width=Math.min(100,p*100)+"%"; }
+function show(id){ ["s-start","s-game","s-cert"].forEach(function(s){$(s).classList.toggle("on",s===id)}); }
+/* ---------- game ---------- */
+var idx=0, locked=false;
+function fish(){
+ var h="", e=["🐠","🐟","🐡","🐢"];
+ for(var i=0;i<4;i++){ h+='<div class="fish '+(i%2?"rev":"")+'" style="top:'+rnd(8,55)+'%;left:'+rnd(4,80)+'%;animation-duration:'+rnd(7,13)+'s">'+pick(e)+'</div>'; }
+ var sea=$("sea"); var olds=sea.querySelectorAll(".fish"); Array.prototype.forEach.call(olds,function(f){f.remove()});
+ sea.insertAdjacentHTML("afterbegin",h);
+}
+function startGame(){
+ idx=0; locked=false;
+ $("pileH").innerHTML=""; $("pileS").innerHTML="";
+ $("reefH").innerHTML=coral(HAPPY)+coral({a:"#2ecc71",b:"#ff5e8a",c:"#ff9f43",rock:"#8a6f55"});
+ $("reefS").innerHTML=coral(SAD)+coral({a:"#cfd4da",b:"#b9bec6",c:"#d8dce1",rock:"#666"});
+ $("gGhina").innerHTML=avatar("Ghina",true)+"<small>Ghina</small>";
+ $("gNoof").innerHTML=avatar("Noof",true)+"<small>Noof</small>";
+ fish(); progress(0); show("s-game"); render();
+}
+function render(){
+ locked=false;
+ var c=CARDS[idx], p=PLAYERS[c.who];
+ $("turn").textContent=c.who+"'s turn 🤿";
+ $("turn").style.background=p.suit; $("turn").style.color="#fff";
+ $("gTitle").textContent="Card "+(idx+1)+" of "+CARDS.length;
+ $("gGhina").classList.toggle("me",c.who==="Ghina");
+ $("gNoof").classList.toggle("me",c.who==="Noof");
+ var card=$("scard");
+ card.style.borderColor=p.suit;
+ card.innerHTML='<div class="who" style="color:'+p.suit+'">'+c.who+'\'s card</div><div class="e">'+c.e+'</div>'+c.t+'<div style="font-size:14px;font-weight:normal;margin-top:6px;color:#5a6b80">Helper or Hurter?</div>';
+ $("fb").textContent="Tap a reef to put the card there!";
+ $("fb").style.color="#fff";
+}
+$("zHappy").onclick=function(){sort("happy")};
+$("zSad").onclick=function(){sort("sad")};
+function sort(side){
+ if(locked) return;
+ var c=CARDS[idx], p=PLAYERS[c.who];
+ if(side===c.side){
+  locked=true; sPop();
+  var box=$("cardBox");
+  var happy=(side==="happy");
+  box.style.left=happy?"24%":"76%"; box.style.top="52%"; box.style.opacity="0";
+  var girl=$(c.who==="Ghina"?"gGhina":"gNoof");
+  girl.style.transform="translateX("+(happy?-70:70)+"px) translateY(-30px) scale(1.15)";
+  $("fb").textContent="✅ Reef "+(happy?"Helper":"Hurter")+"! "+c.why;
+  $("fb").style.color=happy?"#b8ffd9":"#ffe1ec";
+  var pile=$(happy?"pileH":"pileS");
+  var chip=document.createElement("span"); chip.textContent=c.e; chip.style.visibility="hidden"; pile.appendChild(chip);
+  setTimeout(function(){ chip.style.visibility="visible"; girl.style.transform=""; },650);
+  idx++; progress(idx/CARDS.length);
+  setTimeout(function(){
+   var box=$("cardBox"); box.style.transition="none"; box.style.left="50%"; box.style.top="8px"; box.style.opacity="1";
+   void box.offsetWidth; box.style.transition="";
+   if(idx>=CARDS.length){ finish(); } else render();
+  },2400);
+ } else {
+  sBad();
+  $("fb").textContent="❌ Try again, "+c.who+"! Look at the card. 🤔";
+  $("fb").style.color="#ffe27a";
+  var sea=$("sea"); sea.classList.remove("shake"); void sea.offsetWidth; sea.classList.add("shake");
+ }
+}
+function finish(){
+ sWin(); confetti();
+ setTimeout(function(){ show("s-cert"); sWin(); confetti(); },1400);
+}
+$("startBtn").onclick=function(){ ac(); sPop(); startMusic(); startGame(); };
+$("home").onclick=function(){ show("s-start"); };
+$("certAgain").onclick=function(){ sPop(); startGame(); };
+/* start screen avatars */
+$("chGhina").insertAdjacentHTML("afterbegin",avatar("Ghina"));
+$("chNoof").insertAdjacentHTML("afterbegin",avatar("Noof"));
+document.addEventListener("touchend",function(){unlockIOS();ac()},{once:true});
+document.addEventListener("pointerdown",function(){unlockIOS();ac()},{once:true});
+})();
+</script>
+</body>
+</html>
