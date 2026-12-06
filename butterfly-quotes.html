@@ -79,7 +79,7 @@ app.innerHTML='<div class="card"><div class="top"><span>Question '+(idx+1)+' of 
 document.getElementById("mu").onclick=toggleMute;
 var bs=app.querySelectorAll(".opt");
 for(var k=0;k<bs.length;k++)(function(b){b.onclick=function(){if(locked)return;locked=true;unlock();var c=+b.getAttribute("data-i")===d.a,tip=document.getElementById("tip");
-if(c){score++;b.classList.add("good");sGood();tip.className="tip good";tip.textContent="🌸 "+d.w}else{b.classList.add("bad");sBad();tip.className="tip bad";tip.textContent="Oops! Try to remember this one. 💕 "+d.w;for(var j=0;j<bs.length;j++)if(+bs[j].getAttribute("data-i")===d.a)bs[j].classList.add("good")}
+if(c){score++;b.classList.add("good");sGood();tip.className="tip good";tip.textContent="🌸 "+d.w}else{b.classList.add("bad");sBad();tip.className="tip bad";tip.textContent="Oops! Not this one. 💕 "+d.w.replace(/^\w+! /,"");for(var j=0;j<bs.length;j++)if(+bs[j].getAttribute("data-i")===d.a)bs[j].classList.add("good")}
 for(var j=0;j<bs.length;j++)bs[j].disabled=true;var nx=document.getElementById("nx");nx.classList.remove("hide");nx.onclick=function(){sTap();idx++;if(idx<5)show();else end()}}})(bs[k])}
 function end(){sWin();var m=score==5?"You are a Quotation Queen! 👑":score>=3?"Great job! Almost perfect! 🌟":"Good try! Play again and get all 5! 💪";
 app.innerHTML='<div class="card"><div class="big">🦋</div><h1>Well done, '+esc(name)+'!</h1><div class="stars">'+"⭐".repeat(score)+"☆".repeat(5-score)+'</div><p><b>'+score+' / 5</b></p><div class="cert"><p>🎀 Butterfly Star Certificate 🎀</p><p style="font-size:22px;color:var(--mag);font-weight:bold">'+esc(name)+'</p><p>'+m+'</p></div><p class="note">Take a screenshot to keep your prize!</p><button class="btn" id="again">Play again 🔁</button></div>';
