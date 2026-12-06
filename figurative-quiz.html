@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lovebird Word Quest - Mrs. Ghada's English Class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#9b6bd3; --turq:#7ec8e3; --yellow:#a8d86a; --orange:#f5a05a; --red:#e85aa4; --salmon:#f7c8d8;
+    --cream:#fff8ec; --ink:#5b3a7a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:'Comic Neue','Comic Sans MS','Comic Sans',sans-serif;
+    background:linear-gradient(160deg,#fdf0f7 0%,#efe6fb 45%,#e3f4fb 100%);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    color:var(--ink); padding:12px;
+  }
+  .dots{display:flex; gap:6px; justify-content:center; margin:4px 0;}
+  .dots i{width:14px; height:14px; border-radius:50%; display:block;}
+  h1{font-size:clamp(26px,5.4vw,46px); color:var(--teal); text-shadow:2px 2px 0 #fff; text-align:center;}
+  .sub{font-size:clamp(15px,2.8vw,23px); color:var(--orange); font-weight:700; text-align:center; margin-top:2px;}
+  .screen{display:none; width:100%; max-width:940px; flex-direction:column; align-items:center;}
+  .screen.show{display:flex;}
+  .btn{
+    font-family:inherit; font-weight:700; border:none; cursor:pointer; border-radius:999px;
+    padding:14px 34px; font-size:clamp(18px,3vw,25px); color:#fff;
+    background:linear-gradient(135deg,var(--orange),var(--red));
+    box-shadow:0 5px 0 #c04a86, 0 8px 16px rgba(91,58,122,.25); transition:transform .12s, box-shadow .12s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 #c04a86;}
+  .btn.teal{background:linear-gradient(135deg,var(--turq),var(--teal)); box-shadow:0 5px 0 #6f43a6, 0 8px 16px rgba(91,58,122,.25);}
+  .btn.teal:active{box-shadow:0 1px 0 #6f43a6;}
+  .btn.small{font-size:clamp(14px,2.4vw,18px); padding:10px 22px;}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+
+  /* start */
+  #start .hero{font-size:clamp(70px,16vw,130px); margin:14px 0 4px;}
+  #start .how{background:#fff; border:4px dashed var(--turq); border-radius:26px; padding:16px 22px; margin:14px 0; max-width:640px; font-size:clamp(16px,2.8vw,22px); line-height:1.5; text-align:center;}
+  #start input{font-family:inherit; font-weight:700; font-size:clamp(18px,3vw,24px); text-align:center; border:4px solid var(--yellow); border-radius:999px; padding:12px 20px; width:min(420px,100%); color:var(--teal); margin-bottom:16px; background:#fff;}
+
+  /* quiz top bar */
+  #hud{width:100%; max-width:940px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin:8px 0;}
+  .pill{background:#fff; border:3px solid var(--turq); border-radius:999px; padding:8px 18px; font-weight:700; font-size:clamp(14px,2.4vw,20px);}
+  .pill.star{border-color:var(--yellow);}
+  #bar{flex:1; min-width:120px; height:18px; background:#fff; border:3px solid var(--salmon); border-radius:999px; overflow:hidden;}
+  #barFill{height:100%; width:0; background:linear-gradient(90deg,var(--yellow),var(--orange),var(--red)); transition:width .5s;}
+
+  #arena{position:relative; width:100%; max-width:940px; background:rgba(255,255,255,.65); border:4px dashed var(--salmon); border-radius:28px; padding:16px 14px 18px;}
+  #qtype{display:inline-block; background:var(--teal); color:#fff; font-weight:700; border-radius:999px; padding:5px 16px; font-size:clamp(13px,2.2vw,18px);}
+  #prompt{font-weight:700; color:var(--orange); font-size:clamp(17px,3vw,25px); margin:8px 0 6px;}
+  #sentence{background:#fff; border:4px solid var(--yellow); border-radius:22px; padding:14px 18px; font-size:clamp(20px,4vw,34px); font-weight:700; line-height:1.4; color:var(--ink);}
+  #sentence b{color:var(--red); text-decoration:underline wavy var(--salmon);}
+  #sentence .blank{display:inline-block; min-width:2.6em; border-bottom:4px solid var(--orange); text-align:center; color:var(--teal);}
+  #opts{position:relative; display:flex; flex-wrap:wrap; gap:16px 14px; justify-content:center; align-items:flex-end; padding-top:78px; margin-top:6px;}
+  .egg{
+    font-family:inherit; font-weight:700; border:none; cursor:pointer; position:relative;
+    min-width:clamp(120px,22vw,190px); padding:30px 18px 26px;
+    font-size:clamp(19px,3.8vw,32px); line-height:1.15; color:#fff; text-align:center;
+    border-radius:50% 50% 46% 46% / 64% 64% 36% 36%;
+    box-shadow:inset -8px -10px 0 rgba(0,0,0,.1), 0 7px 12px rgba(91,58,122,.22);
+    transition:transform .2s, opacity .3s, filter .3s;
+  }
+  .egg.wide{border-radius:46px / 56px; min-width:min(100%,430px); font-size:clamp(16px,3vw,25px); padding:20px 22px; flex:1 1 300px; max-width:100%;}
+  .egg::before{content:""; position:absolute; top:10%; left:14%; width:20%; height:16%; background:rgba(255,255,255,.7); border-radius:50%; transform:rotate(-20deg);}
+  .egg.dark{color:var(--ink);}
+  .egg:active{transform:scale(.96);}
+  .egg.off{pointer-events:none;}
+  .egg.wobble{animation:wob .5s ease-in-out 2;}
+  @keyframes wob{0%,100%{transform:rotate(0);}25%{transform:rotate(-7deg);}75%{transform:rotate(7deg);}}
+  .egg.dim{opacity:.35; filter:grayscale(.6); pointer-events:none;}
+  .egg.right{animation:good .55s ease-in-out 2; outline:6px solid var(--yellow);}
+  @keyframes good{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+  .egg.right::after{content:"💜"; position:absolute; top:-18px; right:-8px; font-size:38px;}
+  #bird{position:absolute; width:64px; height:64px; font-size:54px; line-height:64px; text-align:center; z-index:5; left:10px; top:6px; pointer-events:none; transition-property:left,top; transition-timing-function:ease-in-out; filter:drop-shadow(2px 4px 4px rgba(91,58,122,.35));}
+  #bird.flying{animation:flap .28s ease-in-out infinite;}
+  @keyframes flap{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-10px) rotate(6deg);}}
+  #bird.happy{animation:happy .5s ease-in-out 3;}
+  @keyframes happy{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+
+  #feedback{margin-top:14px; min-height:64px; width:100%; text-align:center; display:none; flex-direction:column; align-items:center; gap:10px;}
+  #feedback.show{display:flex;}
+  #fbText{font-weight:700; font-size:clamp(17px,3.2vw,26px); border-radius:20px; padding:10px 18px; max-width:100%;}
+  #fbText.good{background:#eaf7d6; color:var(--teal); border:3px solid var(--turq);}
+  #fbText.try{background:#fdefd9; color:#a35a14; border:3px solid var(--yellow);}
+  #fbText.learn{background:#fde2ee; color:#a02a64; border:3px solid var(--salmon);}
+
+  /* certificate */
+  #nameRow{margin:8px 0 12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; font-weight:700; font-size:clamp(14px,2.4vw,19px);}
+  #nameRow input{font-family:inherit; font-weight:700; font-size:clamp(16px,2.6vw,21px); border:3px solid var(--turq); border-radius:999px; padding:8px 18px; color:var(--teal); width:min(280px,70vw); text-align:center;}
+  #cert{
+    width:100%; max-width:820px; background:#fffdf6; position:relative; text-align:center;
+    border:14px solid var(--teal); border-radius:26px; padding:8px; box-shadow:0 14px 34px rgba(91,58,122,.3);
+  }
+  #cert .inner{border:5px dashed var(--orange); border-radius:16px; padding:clamp(14px,3.4vw,34px) clamp(10px,3vw,30px); background:
+      radial-gradient(circle at 0 0,rgba(168,216,106,.35),transparent 28%),
+      radial-gradient(circle at 100% 0,rgba(126,200,227,.35),transparent 28%),
+      radial-gradient(circle at 0 100%,rgba(247,200,216,.35),transparent 28%),
+      radial-gradient(circle at 100% 100%,rgba(245,160,90,.3),transparent 28%), #fffdf6;}
+  #cert .crest{font-size:clamp(46px,10vw,84px); line-height:1;}
+  #cert .school{font-weight:700; color:var(--orange); font-size:clamp(14px,2.6vw,21px); letter-spacing:.06em; text-transform:uppercase;}
+  #cert h2{font-size:clamp(26px,6.4vw,54px); color:var(--teal); line-height:1.1; margin:4px 0 6px; text-shadow:2px 2px 0 #fff;}
+  #cert .small{font-size:clamp(14px,2.6vw,21px); font-weight:700; color:var(--ink);}
+  #cert .who{font-size:clamp(30px,8vw,66px); font-weight:700; color:var(--red); border-bottom:5px solid var(--yellow); display:inline-block; padding:2px 24px; margin:8px 0; line-height:1.15; max-width:100%; word-break:break-word;}
+  #cert .title{font-size:clamp(22px,5.4vw,42px); font-weight:700; color:var(--orange); margin:8px 0 2px;}
+  #cert .score{display:inline-block; background:var(--teal); color:#fff; font-weight:700; font-size:clamp(16px,3.2vw,26px); padding:6px 22px; border-radius:999px; margin:8px 0;}
+  #cert .stars{font-size:clamp(26px,6vw,46px); letter-spacing:6px;}
+  #cert .foot{display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:14px; font-weight:700; font-size:clamp(12px,2.2vw,18px); color:var(--ink);}
+  #cert .foot div{flex:1;}
+  #cert .sig{font-size:clamp(18px,3.6vw,30px); color:var(--teal); border-top:3px solid var(--turq); padding-top:4px; display:inline-block; min-width:60%;}
+  .tip{margin-top:12px; font-weight:700; color:var(--teal); font-size:clamp(14px,2.4vw,18px); text-align:center;}
+  .row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:14px;}
+
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:60; display:none;}
+  #muteBtn{position:fixed; top:10px; right:10px; z-index:40; background:#fff; border:3px solid var(--turq); border-radius:50%; width:48px; height:48px; font-size:22px; cursor:pointer;}
+  footer{margin-top:auto; padding:18px 0 8px; font-weight:700; color:var(--teal); font-size:clamp(14px,2.4vw,18px); text-align:center;}
+  @media print{ body{background:#fff;} #muteBtn,.row,.tip,#nameRow,footer,header{display:none!important;} }
+</style>
+</head>
+<body>
+<button id="muteBtn" title="Sound on/off">🔊</button>
+<header>
+  <div class="dots"><i style="background:#9b6bd3"></i><i style="background:#7ec8e3"></i><i style="background:#a8d86a"></i><i style="background:#f5a05a"></i><i style="background:#e85aa4"></i><i style="background:#f7c8d8"></i></div>
+  <h1>🦜 The Lovebird Word Quest 🦜</h1>
+  <div class="sub">Figurative Language &middot; Grade 6</div>
+</header>
+
+<!-- START -->
+<section class="screen show" id="start">
+  <div class="hero">🥚🦜🥚</div>
+  <div class="how">15 sentences are waiting. Tap the egg with the <b>right answer</b> and the lovebird will hop to it. A wrong egg? Try again! Collect hearts and earn your <b>Word Artist certificate</b> 🏅</div>
+  <input id="nameIn" type="text" maxlength="30" placeholder="Type your name" autocomplete="off">
+  <button class="btn" id="startBtn">Start the quest! ✨</button>
+</section>
+
+<!-- QUIZ -->
+<section class="screen" id="quiz">
+  <div id="hud">
+    <div class="pill" id="qnum">Question 1 / 15</div>
+    <div id="bar"><div id="barFill"></div></div>
+    <div class="pill star" id="hearts">💜 0</div>
+  </div>
+  <div id="arena">
+    <span id="qtype">Question</span>
+    <div id="prompt"></div>
+    <div id="sentence"></div>
+    <div id="bird">🦜</div>
+    <div id="opts"></div>
+    <div id="feedback"><div id="fbText"></div><button class="btn teal" id="nextBtn">Next 🌸</button></div>
+  </div>
+</section>
+
+<!-- CERTIFICATE -->
+<section class="screen" id="result">
+  <div id="nameRow"><label for="certName">Name on the certificate:</label><input id="certName" type="text" maxlength="30" placeholder="Type your name"></div>
+  <div id="cert">
+    <div class="inner">
+      <div class="crest">🦜🌸</div>
+      <div class="school">Mrs. Ghada's English Class</div>
+      <h2 id="certHead">Certificate of Achievement</h2>
+      <div class="small">This certificate is proudly given to</div>
+      <div class="who" id="certWho">Super Student</div>
+      <div class="small">for her wonderful work in <b>Figurative Language</b><br>(words that paint pictures!)</div>
+      <div class="title" id="certTitle">Word Artist</div>
+      <div class="stars" id="certStars">⭐⭐⭐</div>
+      <div class="score" id="certScore">Score: 15 / 15</div>
+      <div class="dots"><i style="background:#9b6bd3"></i><i style="background:#7ec8e3"></i><i style="background:#a8d86a"></i><i style="background:#f5a05a"></i><i style="background:#e85aa4"></i><i style="background:#f7c8d8"></i></div>
+      <div class="foot">
+        <div id="certDate">Date</div>
+        <div><span class="sig">Mrs. Ghada Elsayed</span><br>English Teacher</div>
+        <div>Grade 6 💜</div>
+      </div>
+    </div>
+  </div>
+  <div class="tip">📸 Take a screenshot of your certificate!</div>
+  <div class="row">
+    <button class="btn teal small" id="printBtn">Print 🖨️</button>
+    <button class="btn small" id="againBtn">Play again 🔄</button>
+  </div>
+</section>
+
+<canvas id="confetti"></canvas>
+<footer>Mrs. Ghada's English Class 💜</footer>
+
+<script>
+/* t: id (identify the type), lit (literal vs figurative), mean (what does it mean), make (complete it). a = index of right answer. w = wide eggs. */
+const QS = [
+ {t:"id", s:"“The wind <b>whispered</b> through the trees.”", o:["Personification","Simile","Metaphor"], a:0, e:"Wind cannot whisper. Giving human actions to nature is personification."},
+ {t:"id", s:"“Her smile was <b>as bright as</b> the sun.”", o:["Simile","Metaphor","Symbolism"], a:0, e:"It compares two things with the words \"as ... as\", so it is a simile."},
+ {t:"id", s:"“Time <b>is</b> a thief.”", o:["Metaphor","Simile","Personification"], a:0, e:"It says one thing IS another, with no like or as. That is a metaphor."},
+ {t:"id", s:"“The stars <b>danced</b> in the sky.”", o:["Personification","Metaphor","Simile"], a:0, e:"Stars cannot dance. Things doing human actions is personification."},
+ {t:"id", s:"“as busy <b>as</b> a bee”", o:["Simile","Metaphor","Personification","Symbolism"], a:0, e:"\"As ... as\" compares two things, so it is a simile."},
+ {t:"id", s:"“The classroom <b>was</b> a zoo.”", o:["Metaphor","Simile","Symbolism","Personification"], a:0, e:"The classroom is not really a zoo. Saying one thing is another (no like or as) is a metaphor."},
+ {t:"id", s:"A <b>dove</b> often symbolizes...", o:["Peace","Anger","Money"], a:0, e:"A white dove is a symbol of peace. A symbol is an object that stands for a big idea."},
+ {t:"id", s:"In our story <i>Wings of Patience</i>, the <b>falcon's return</b> is a symbol of...", o:["Trust that was earned","Winter weather","Being hungry"], a:0, w:1, e:"The falcon coming back shows that trust was earned. It represents a relationship."},
+ {t:"lit", s:"Which sentence is <b>literal</b>? (It says exactly what it means.)", o:["The wind moved the trees.","The desert breathed.","She is over the moon."], a:0, w:1, e:"Wind really can move trees. The other two use picture words."},
+ {t:"lit", s:"Which sentence is <b>figurative</b>? (It paints a picture.)", o:["He runs very fast.","He runs like the wind."], a:1, w:1, e:"\"Like the wind\" makes a picture of speed. \"Very fast\" just says it."},
+ {t:"mean", s:"“It is raining cats and dogs.” What does it <b>really</b> mean?", o:["It is raining very hard.","Animals are falling from the sky.","It is a sunny day."], a:0, w:1, e:"Cats and dogs do not fall from the sky. It means very heavy rain."},
+ {t:"mean", s:"“She is over the moon.” What does it <b>really</b> mean?", o:["She is very happy.","She is on the moon.","She is very tired."], a:0, w:1, e:"It is a picture phrase. Over the moon means very, very happy."},
+ {t:"mean", s:"“The falcon's eyes held the wisdom of ancient skies.” What is the <b>effect</b>?", o:["It makes the bird feel wise and special.","It shows the bird is hungry.","It tells us the bird cannot see."], a:0, w:1, e:"The picture words make the falcon seem old, wise and special."},
+ {t:"make", s:"Complete the simile: The snow was as soft as a <span class='blank'>____</span>.", o:["pillow","rock","knife"], a:0, e:"A pillow is soft, so \"as soft as a pillow\" makes a clear picture."},
+ {t:"make", s:"Complete the personification: The sun <span class='blank'>____</span> at us.", o:["smiled","rained","weighed"], a:0, e:"Smiling is a human action. The sun \"smiled\" is personification."}
+];
+const TYPES = {id:["What type is it? 🔍","Simile, metaphor, personification or symbolism?"],
+               lit:["Literal or figurative? 🎨","Tap the egg with the right sentence."],
+               mean:["What does it mean? 💭","Tap the egg that explains it."],
+               make:["Make a comparison ✏️","Tap the egg that completes the sentence."]};
+const EGGCOL = [["#9b6bd3",0],["#e85aa4",0],["#7ec8e3",1],["#a8d86a",1],["#f5a05a",1],["#f7c8d8",1]];
+const GOOD = ["Yes! That's right! 🎉","Picture-perfect! 💜","Tweet tweet! Correct! 🌟","Brilliant, word artist! ✨","You nailed it! 🦜"];
+const TRY = ["Not quite. Read it once more and try again 🌸","Oops! Think about the picture it makes and try again 💛","Almost! Look at the clue words, then try again 🔍"];
+
+let qi = 0, hearts = 0, tries = 0, busy = false, muted = false, audioCtx = null, played = [];
+
+const $ = id => document.getElementById(id);
+const bird = $('bird'), arena = $('arena'), opts = $('opts');
+
+function randInt(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function shuffle(arr){ for(let i = arr.length - 1; i > 0; i--){ const j = randInt(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('show', s.id === id)); window.scrollTo(0,0); }
+
+/* ---------- sound ---------- */
+function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+function note(f, t0, dur, type, vol){
+  const c = ac(), o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  const t = c.currentTime + t0;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || .1, t + .02);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .05);
+}
+function hop(){ if(muted) return; try{ note(520 + randInt(220), 0, .09, 'triangle', .06); }catch(e){} }
+function sparkle(){ if(muted) return; try{ [660,880,1100,1320].forEach((f,i)=>note(f, i*.1, .35, 'sine', .11)); }catch(e){} }
+function boop(){ if(muted) return; try{ note(330, 0, .18, 'sine', .09); note(262, .16, .25, 'sine', .09); }catch(e){} }
+function fanfare(){ if(muted) return; try{ [523,659,784,1047,784,1047,1319].forEach((f,i)=>note(f, i*.16, .3, 'triangle', .1)); }catch(e){} }
+$('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔇' : '🔊'; };
+
+/* ---------- bird ---------- */
+function perch(){
+  bird.classList.remove('flying','happy');
+  bird.style.transitionDuration = '0s';
+  bird.style.left = '10px'; bird.style.top = '6px';
+}
+function birdTo(el, dur){
+  const a = arena.getBoundingClientRect(), r = el.getBoundingClientRect();
+  bird.style.transitionDuration = dur + 'ms';
+  bird.style.left = (r.left - a.left + r.width/2 - 32) + 'px';
+  bird.style.top = (r.top - a.top - 46) + 'px';
+}
+
+/* ---------- quiz ---------- */
+function startGame(){
+  qi = 0; hearts = 0; played = [];
+  ac();
+  show('quiz');
+  loadQ();
+}
+function loadQ(){
+  const q = QS[qi];
+  tries = 0; busy = false;
+  $('qnum').textContent = 'Question ' + (qi + 1) + ' / ' + QS.length;
+  $('barFill').style.width = (qi / QS.length * 100) + '%';
+  $('hearts').textContent = '💜 ' + hearts;
+  $('qtype').textContent = TYPES[q.t][0];
+  $('prompt').textContent = TYPES[q.t][1];
+  $('sentence').innerHTML = q.s;
+  $('feedback').classList.remove('show');
+  $('nextBtn').style.display = 'none';
+  const order = shuffle(q.o.map((txt, i) => ({txt, ok: i === q.a})));
+  opts.innerHTML = '';
+  const long = !!q.w;
+  const cols = shuffle(EGGCOL.slice());
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.className = 'egg' + (long ? ' wide' : '') + (cols[i][1] ? ' dark' : '');
+    b.style.background = cols[i][0];
+    b.textContent = it.txt;
+    b.dataset.ok = it.ok ? '1' : '0';
+    b.onclick = () => choose(b);
+    opts.appendChild(b);
+  });
+  perch();
+}
+function choose(egg){
+  if(busy) return;
+  busy = true;
+  const q = QS[qi];
+  const ok = egg.dataset.ok === '1';
+  bird.classList.add('flying');
+  hop();
+  birdTo(egg, 450);
+  setTimeout(hop, 220);
+  setTimeout(()=>{
+    bird.classList.remove('flying');
+    if(ok){
+      bird.classList.add('happy');
+      egg.classList.add('right');
+      sparkle(); burst(60);
+      if(tries === 0) hearts++;
+      $('hearts').textContent = '💜 ' + hearts;
+      played.push(tries === 0);
+      say(GOOD[randInt(GOOD.length)] + (tries ? '' : ''), 'good');
+      opts.querySelectorAll('.egg').forEach(e => { if(e !== egg) e.classList.add('dim'); });
+      finishQ();
+    } else {
+      tries++;
+      egg.classList.add('wobble');
+      boop();
+      if(tries === 1){
+        setTimeout(()=>{ egg.classList.remove('wobble'); egg.classList.add('dim'); bird.classList.remove('flying'); perch(); busy = false; }, 1000);
+        say(TRY[randInt(TRY.length)], 'try');
+      } else {
+        // second miss: show the answer, a one-line reason, then move on
+        played.push(false);
+        const right = opts.querySelector('.egg[data-ok="1"]');
+        setTimeout(()=>{
+          egg.classList.remove('wobble'); egg.classList.add('dim');
+          opts.querySelectorAll('.egg').forEach(e => { if(e.dataset.ok !== '1') e.classList.add('dim'); });
+          birdTo(right, 500); hop();
+          setTimeout(()=>{ right.classList.add('right'); sparkle(); }, 600);
+        }, 700);
+        say('Good try! ' + q.e, 'learn');
+        finishQ();
+      }
+    }
+  }, 700);
+}
+function say(text, cls){
+  const f = $('fbText');
+  f.textContent = text; f.className = cls;
+  $('feedback').classList.add('show');
+}
+function finishQ(){
+  const last = qi === QS.length - 1;
+  $('nextBtn').textContent = last ? 'See my certificate 🏅' : 'Next 🌸';
+  setTimeout(()=>{ $('nextBtn').style.display = 'inline-block'; $('feedback').scrollIntoView({behavior:'smooth', block:'nearest'}); }, 900);
+}
+$('nextBtn').onclick = () => {
+  if(qi === QS.length - 1){ showCertificate(); return; }
+  qi++; loadQ();
+  arena.scrollIntoView({behavior:'smooth', block:'start'});
+};
+
+/* ---------- certificate ---------- */
+function tier(score){
+  if(score >= 13) return {head:'Certificate of Excellence', title:'🏆 Figurative Master 🏆', stars:'⭐⭐⭐⭐⭐'};
+  if(score >= 9)  return {head:'Certificate of Achievement', title:'🌟 Word Artist 🌟', stars:'⭐⭐⭐⭐'};
+  return {head:'Certificate of Effort', title:'🦜 Picture-Word Explorer 🦜', stars:'⭐⭐⭐'};
+}
+function setCertName(){
+  const n = $('certName').value.trim();
+  $('certWho').textContent = n || 'Super Student';
+}
+function showCertificate(){
+  const t = tier(hearts);
+  $('certHead').textContent = t.head;
+  $('certTitle').textContent = t.title;
+  $('certStars').textContent = t.stars;
+  $('certScore').textContent = 'Score: ' + hearts + ' / ' + QS.length;
+  $('certDate').textContent = new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+  $('certName').value = $('nameIn').value.trim();
+  setCertName();
+  $('barFill').style.width = '100%';
+  show('result');
+  fanfare(); burst(220);
+  setTimeout(()=>burst(160), 900);
+}
+$('certName').oninput = setCertName;
+$('printBtn').onclick = () => window.print();
+$('againBtn').onclick = () => { show('start'); };
+$('startBtn').onclick = startGame;
+
+/* ---------- confetti ---------- */
+const cvs = $('confetti'), ctx = cvs.getContext('2d');
+function burst(n){
+  cvs.width = innerWidth; cvs.height = innerHeight; cvs.style.display = 'block';
+  const cols = ['#9b6bd3','#7ec8e3','#a8d86a','#f5a05a','#e85aa4','#f7c8d8'];
+  const parts = [];
+  for(let i = 0; i < n; i++){
+    parts.push({x: innerWidth/2 + (Math.random()-.5)*220, y: innerHeight*.55, vx:(Math.random()-.5)*15, vy:-6-Math.random()*10,
+      s:5+Math.random()*7, c:cols[randInt(cols.length)], r:Math.random()*Math.PI, vr:(Math.random()-.5)*.3, heart:Math.random()<.2});
+  }
+  let frames = 0;
+  (function anim(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    let alive = false;
+    parts.forEach(p=>{
+      p.vy += .28; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if(p.y < innerHeight + 20) alive = true;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if(p.heart){ ctx.font = p.s*2.4 + 'px serif'; ctx.fillText('💜', -p.s, p.s/2); }
+      else ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*.6);
+      ctx.restore();
+    });
+    frames++;
+    if(alive && frames < 220) requestAnimationFrame(anim); else cvs.style.display = 'none';
+  })();
+}
+window.addEventListener('resize', ()=>{ if(!busy && $('quiz').classList.contains('show')) perch(); });
+</script>
+</body>
+</html>
