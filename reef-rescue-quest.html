@@ -57,60 +57,47 @@ p{font-size:18px;line-height:1.4;text-align:center;margin:6px 0}
 <body>
 <div id="app">
  <div id="top"><button id="mute" aria-label="sound">🔊</button><button id="home" aria-label="home">🏠</button></div>
-
  <div class="screen on" id="s-start">
   <div style="font-size:60px;margin-top:20px">🪸🐠🌊</div>
-  <h1>Reef Rescue Quest</h1><p style="font-size:15px;margin:0">Theme: Coral Reefs 🪸</p>
-  <p>The coral reef is in danger.<br>Can you save it?</p>
-  <p style="font-weight:bold">Who is playing?</p>
+  <h1>Reef Rescue Quest</h1><p style="font-size:15px;margin:0">Protect the Ocean 🌊</p>
+  <p>The ocean is in danger.<br>Ghina and Noof, can you save it together?</p>
   <div class="chars" id="chooser"></div>
+  <p>Take turns! Each question has a player name on it.</p>
+  <button class="btn" id="startBtn">Start!</button>
   <p style="font-size:14px;opacity:.9">🔊 Turn your sound on! iPhone: switch the silent button off 🔔</p>
  </div>
-
  <div class="screen" id="s-map">
-  <h2 id="mapTitle"></h2>
+  <h2>Ghina and Noof's Ocean Rescue Map</h2>
   <div id="map"></div>
   <p id="mapMsg" style="font-size:16px"></p>
  </div>
-
- <div class="screen" id="s-intro">
-  <div id="introIcon" style="font-size:70px;margin-top:20px"></div>
-  <h2 id="introTitle"></h2>
-  <div class="say" id="introText"></div>
-  <button class="btn" id="goBtn">Start!</button>
- </div>
-
  <div class="screen" id="s-game">
   <div id="hud"><div class="t" id="gTitle"></div></div>
   <div class="bar"><i id="gBar"></i></div>
-  <div class="say" id="gSay"></div>
-  <div id="stage"></div>
+  <div id="turn" style="font-size:24px;font-weight:bold;margin:4px 0;padding:6px 18px;border-radius:20px;background:#fff;color:#4a1fa8"></div>
+  <div id="stage" style="display:flex;align-items:center"></div>
  </div>
-
  <div class="screen" id="s-win">
   <div style="font-size:70px;margin-top:30px" id="winIcon">🎉</div>
   <h2 id="winTitle"></h2>
   <div class="say" id="winText"></div>
-  <button class="btn" id="winBtn">Back to map</button>
+  <button class="btn" id="winBtn">Next</button>
  </div>
-
  <div class="screen" id="s-cert">
   <div class="cert" id="certBox">
    <div style="font-size:42px">🏆🪸</div>
-   <div class="big">Reef Guardian</div>
+   <div class="big">Ocean Guardians</div>
    <p>Certificate of Honour</p>
    <p>This certificate is proudly given to</p>
-   <div class="nm" id="certName"></div>
-   <p>She cleaned the sea, planted baby corals, cooled the water, stopped the smoke and stopped the trash.<br><b>The reef is safe because of her!</b></p>
+   <div class="nm">Ghina</div><div style="font-size:24px;color:#4a1fa8">and</div><div class="nm">Noof</div>
+   <p>You cleaned the sea and protected the coral reef together.<br><b>The ocean is safe because of you!</b></p>
    <div style="font-size:30px">🐠🐢🐙🪸🐬</div>
    <p style="font-size:13px">Reef Rescue Team · Grade 5</p>
   </div>
   <p style="font-size:14px">📸 Take a screenshot to keep your certificate!</p>
   <button class="btn small" id="certAgain">Play again</button>
-  <button class="btn small" id="certOther">Other player</button>
  </div>
 </div>
-
 <script>
 (function(){
 "use strict";
@@ -119,8 +106,58 @@ var PLAYERS={
  Ghina:{hair:"#5b2a86",suit:"#9b5de5",skin:"#f3c9a5",tag:"Purple Diver"},
  Noof:{hair:"#8a3b12",suit:"#ff6fb5",skin:"#e8b48a",tag:"Pink Diver"}
 };
-var me=null, timers=[], raf=0, muted=false;
+var timers=[], raf=0, muted=false;
+/* ---------- sound ---------- */
+var AC=null, musicOn=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(AC&&AC.state==="suspended"){AC.resume();} return AC; }
+function tone(f,d,type,vol,when){
+ var a=ac(); if(!a||muted) return;
+ var t=a.currentTime+(when||0), o=a.createOscillator(), g=a.createGain();
+ o.type=type||"sine"; o.frequency.value=f;
+ g.gain.setValueAtTime(vol||0.15,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+0.02);
+}
+function sPop(){tone(660,.12,"triangle",.2);tone(990,.12,"triangle",.15,.05)}
+function sBad(){tone(160,.3,"sawtooth",.15)}
+function sWin(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,.35,"triangle",.2,i*.12)})}
+function sNote(i){tone([330,392,494,587][i],.35,"sine",.3)}
+var notes=[523,587,659,784,880,784,659,587];
+var waveSrc=null;
+function startOcean(){
+ var a=ac(); if(!a||waveSrc) return;
+ try{
+  var len=a.sampleRate*3, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0), last=0;
+  for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.5; }
+  waveSrc=a.createBufferSource(); waveSrc.buffer=buf; waveSrc.loop=true;
+  var lp=a.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=700;
+  var g=a.createGain(); g.gain.value=0.0;
+  var lfo=a.createOscillator(); lfo.frequency.value=0.13; var lg=a.createGain(); lg.gain.value=0.22;
+  lfo.connect(lg); lg.connect(g.gain); g.gain.value=0.3;
+  var lfo2=a.createOscillator(); lfo2.frequency.value=0.13; var lg2=a.createGain(); lg2.gain.value=350; lfo2.connect(lg2); lg2.connect(lp.frequency);
+  oceanGain=a.createGain(); oceanGain.gain.value=muted?0:1;
+  waveSrc.connect(lp); lp.connect(g); g.connect(oceanGain); oceanGain.connect(a.destination);
+  waveSrc.start(); lfo.start(); lfo2.start();
+ }catch(e){}
+ every2(function(){ if(!muted){ var f=rnd(500,1100); tone(f,.12,"sine",.05); tone(f*1.5,.1,"sine",.04,.07);} },3500);
+}
+var oceanGain=null;
+function every2(fn,ms){ setInterval(fn,ms) }
+function unlockIOS(){
+ // iPhone: play a silent clip so sound works even with the side switch on silent
+ try{ var au=document.createElement("audio"); au.setAttribute("playsinline",""); au.loop=true;
+  au.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; var pr=au.play(); if(pr&&pr.catch)pr.catch(function(){}); }catch(e){}
+}
+function startMusic(){
+ startOcean();
+ if(musicOn) return; var n=0;
+ musicOn=setInterval(function(){ if(!muted){ tone(notes[n%8],.5,"sine",.04); if(n%4===0) tone(notes[n%8]/2,.9,"triangle",.04);} n++; },520);
+}
+$("mute").onclick=function(){muted=!muted;if(oceanGain)oceanGain.gain.value=muted?0:1;this.textContent=muted?"🔇":"🔊";if(!muted)sPop()};
 
+function avatar(p){
+ var c=PLAYERS[p];
+ return '<svg viewBox="0 0 120 140"><ellipse cx="60" cy="118" rx="40" ry="18" fill="'+c.suit+'"/><circle cx="60" cy="52" r="42" fill="'+c.hair+'"/><circle cx="60" cy="58" r="30" fill="'+c.skin+'"/><rect x="26" y="40" width="68" height="26" rx="13" fill="#bfe9ff" stroke="#fff" stroke-width="4" opacity=".85"/><circle cx="48" cy="55" r="4" fill="#222"/><circle cx="72" cy="55" r="4" fill="#222"/><path d="M50 72 Q60 82 70 72" stroke="#c0392b" stroke-width="3" fill="none"/><rect x="40" y="92" width="40" height="30" rx="14" fill="'+c.suit+'"/><circle cx="104" cy="22" r="6" fill="#fff" opacity=".7"/><circle cx="112" cy="8" r="4" fill="#fff" opacity=".7"/></svg>';
+}
 /* ---------- sound ---------- */
 var AC=null, musicOn=null;
 function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } if(AC&&AC.state==="suspended"){AC.resume();} return AC; }
@@ -173,228 +210,96 @@ function avatar(p){
  var c=PLAYERS[p];
  return '<svg viewBox="0 0 120 140"><ellipse cx="60" cy="118" rx="40" ry="18" fill="'+c.suit+'"/><circle cx="60" cy="52" r="42" fill="'+c.hair+'"/><circle cx="60" cy="58" r="30" fill="'+c.skin+'"/><rect x="26" y="40" width="68" height="26" rx="13" fill="#bfe9ff" stroke="#fff" stroke-width="4" opacity=".85"/><circle cx="48" cy="55" r="4" fill="#222"/><circle cx="72" cy="55" r="4" fill="#222"/><path d="M50 72 Q60 82 70 72" stroke="#c0392b" stroke-width="3" fill="none"/><rect x="40" y="92" width="40" height="30" rx="14" fill="'+c.suit+'"/><circle cx="104" cy="22" r="6" fill="#fff" opacity=".7"/><circle cx="112" cy="8" r="4" fill="#fff" opacity=".7"/></svg>';
 }
-function show(id){
- ["s-start","s-map","s-intro","s-game","s-win","s-cert"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+/*x*/function show(id){
+ ["s-start","s-map","s-game","s-win","s-cert"].forEach(function(s){$(s).classList.toggle("on",s===id)});
 }
-function clearAll(){ timers.forEach(function(t){clearInterval(t);clearTimeout(t)}); timers=[]; cancelAnimationFrame(raf); raf=0; $("stage").innerHTML=""; }
-function every(fn,ms){var t=setInterval(fn,ms);timers.push(t);return t}
+function clearAll(){ timers.forEach(function(t){clearInterval(t);clearTimeout(t)}); timers=[]; $("stage").innerHTML=""; }
 function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
 function rnd(a,b){return a+Math.random()*(b-a)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function popText(txt,x,y,color){
- var d=document.createElement("div"); d.className="pop"; d.textContent=txt; d.style.left=x+"px"; d.style.top=y+"px"; d.style.color=color||"#fff";
- $("stage").appendChild(d); setTimeout(function(){d.remove()},850);
-}
 function confetti(){
  var app=$("app"), e=["🎉","⭐","💜","🪸","✨","🐠"];
  for(var i=0;i<30;i++){var c=document.createElement("div");c.className="conf";c.textContent=pick(e);c.style.left=rnd(0,95)+"%";c.style.animationDelay=rnd(0,1.5)+"s";app.appendChild(c);(function(c){setTimeout(function(){c.remove()},5000)})(c);}
 }
 function progress(p){ $("gBar").style.width=Math.min(100,p*100)+"%"; }
-
-/* ---------- save ---------- */
-function key(){return "reefquest_"+me}
-function getDone(){ try{return parseInt(localStorage.getItem(key())||"0",10)||0}catch(e){return 0} }
-function setDone(n){ try{localStorage.setItem(key(),String(n))}catch(e){} }
-
+var done=0;
+var STAGES=[
+ {icon:"🌊",name:"Clean the Sea",x:30,y:75,win:"The sea is cleaner because of your good choices!",
+  qs:[
+  {who:"Ghina",e:"🚰",q:"Which choice is best for the sea?",a:"Use a refillable water bottle",w:["Use a new plastic bottle every day","Throw a bottle into the sea"],f:"Less plastic goes in the sea."},
+  {who:"Noof",e:"🐢",q:"Turtles may eat plastic bags. Why?",a:"Bags look like jellyfish",w:["Bags look like rocks","Bags taste like sand"],f:"Turtles think bags are jellyfish and eat them."},
+  {who:"Ghina",e:"🧹",q:"You see trash on the beach. What do you do?",a:"Pick it up and put it in a bin",w:["Leave it on the sand","Bury it in the sand"],f:"Then the trash cannot float into the sea."}
+ ]},
+ {icon:"🪸",name:"Protect the Reef",x:70,y:30,win:"The coral reef is safe. Great teamwork!",
+  qs:[
+  {who:"Noof",e:"🌡️",q:"What happens when the sea gets too hot?",a:"Corals lose their colour and can die",w:["Corals grow faster","Corals sing louder"],f:"Hot water is very bad for corals."},
+  {who:"Ghina",e:"🏭",q:"Dirty smoke makes the sea warmer. What helps?",a:"Use less energy and walk more",w:["Make more smoke","Leave the lights on all day"],f:"Less smoke means a cooler sea."},
+  {who:"Noof",e:"🤿",q:"You are swimming near a coral reef. What is the right choice?",a:"Look with your eyes, do not touch",w:["Stand on the corals","Break a piece of coral to keep"],f:"Corals are alive and break very easily."}
+ ]}
+];
 /* ---------- start ---------- */
 function buildChooser(){
  var h="";
  Object.keys(PLAYERS).forEach(function(n){
-  h+='<div class="char" data-n="'+n+'">'+avatar(n)+'<b>'+n+'</b><small>'+PLAYERS[n].tag+'</small></div>';
+  h+='<div class="char" style="cursor:default">'+avatar(n)+'<b>'+n+'</b><small>'+PLAYERS[n].tag+'</small></div>';
  });
  $("chooser").innerHTML=h;
- Array.prototype.forEach.call(document.querySelectorAll(".char"),function(el){
-  el.onclick=function(){ me=el.getAttribute("data-n"); ac(); sPop(); startMusic(); showMap(); };
- });
 }
-$("home").onclick=function(){ clearAll(); if(me){showMap()} else show("s-start"); };
-
-/* ---------- map ---------- */
-var MISSIONS=[
- {icon:"🌊",name:"Clean the Sea",x:22,y:88,intro:"Trash is floating in the sea! Tap the trash to clean it. Do not tap the fish!",goal:"Catch 12 pieces of trash",win:"The water is clean! The fish say thank you!"},
- {icon:"🪸",name:"Plant Baby Corals",x:70,y:70,intro:"Baby corals need a new home. Watch the shells light up and sing. Then tap them in the same order!",goal:"Plant 4 baby corals",win:"Four baby corals are growing. Great memory!"},
- {icon:"🧊",name:"Cool the Water",x:28,y:52,intro:"The sea is too hot! Tap the ice cubes to cool it down. Do not tap the hot sun!",goal:"Cool the water to 28°C",win:"The water is cool again. The corals are happy!"},
- {icon:"🏭",name:"Stop the Smoke",x:72,y:34,intro:"Factories make dirty smoke. Tap the smoke clouds before they reach the sky!",goal:"Clean 12 smoke clouds",win:"The sky is blue again. Less smoke means a cooler sea!"},
- {icon:"♻️",name:"Stop the Trash",x:30,y:12,intro:"Are you a Helper or a Hurter for the reef? Read each card and choose!",goal:"Get 7 cards right",win:"You know how to protect the sea. Super!"}
-];
+$("startBtn").onclick=function(){ ac(); sPop(); startMusic(); showMap(); };
+$("home").onclick=function(){ clearAll(); if(started){showMap()} else show("s-start"); };
+var started=false;
 function showMap(){
- clearAll(); show("s-map");
- var d=getDone();
- $("mapTitle").textContent=me+"'s Reef Rescue Map";
- var h='<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polyline points="22,88 70,70 28,52 72,34 30,12" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 3" opacity=".7"/></svg>';
- MISSIONS.forEach(function(m,i){
-  var cls=i<d?"done":(i===d?"now":"lock");
-  h+='<div class="node '+cls+'" data-i="'+i+'" style="left:'+m.x+'%;top:'+m.y+'%"><div class="dot">'+(i<d?"✅":(i>d?"🔒":m.icon))+'</div>'+(i+1)+'. '+m.name+'</div>';
+ started=true; clearAll(); show("s-map");
+ var h='<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polyline points="30,75 70,30" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 3" opacity=".7"/></svg>';
+ STAGES.forEach(function(m,i){
+  var cls=i<done?"done":(i===done?"now":"lock");
+  h+='<div class="node '+cls+'" data-i="'+i+'" style="left:'+m.x+'%;top:'+m.y+'%"><div class="dot">'+(i<done?"✅":(i>done?"🔒":m.icon))+'</div>'+(i+1)+'. '+m.name+'</div>';
  });
  $("map").innerHTML=h;
- $("mapMsg").textContent=d>=5?"All missions done! 🎉":"Tap the glowing mission to play.";
+ $("mapMsg").textContent=done>=2?"All stages done! 🎉":"Tap the glowing stage to play.";
  Array.prototype.forEach.call(document.querySelectorAll(".node"),function(el){
-  el.onclick=function(){ var i=+el.getAttribute("data-i"); if(i>getDone()){ sBad(); el.classList.add("shake"); $("mapMsg").textContent="Finish the missions before this one first!"; return;} intro(i); };
+  el.onclick=function(){ var i=+el.getAttribute("data-i"); if(i>done){ sBad(); el.classList.add("shake"); $("mapMsg").textContent="Finish stage 1 first!"; return;} ac(); sPop(); startStage(i); };
  });
- if(d>=5){ later(showCert,900); }
+ if(done>=2){ later(showCert,900); }
 }
-function intro(i){
- var m=MISSIONS[i]; show("s-intro");
- $("introIcon").textContent=m.icon; $("introTitle").textContent="Mission "+(i+1)+": "+m.name;
- $("introText").textContent=m.intro;
- $("goBtn").onclick=function(){ ac(); sPop(); startMission(i); };
-}
-function startMission(i){
+function startStage(i){
  clearAll(); show("s-game");
- $("gTitle").textContent="Mission "+(i+1)+": "+MISSIONS[i].name;
- $("gSay").textContent=MISSIONS[i].goal;
+ $("gTitle").textContent="Stage "+(i+1)+": "+STAGES[i].name;
  progress(0);
- $("stage").style.background="#2a6fb8"; $("stage").style.display="block";
- [m1,m2,m3,m4,m5][i](i);
-}
-function missionDone(i){
- clearAll(); sWin(); confetti();
- if(getDone()<=i) setDone(i+1);
- show("s-win");
- $("winTitle").textContent="Mission "+(i+1)+" complete!";
- $("winIcon").textContent=MISSIONS[i].icon+"🎉";
- $("winText").textContent=MISSIONS[i].win;
- $("winBtn").textContent=(i===4)?"Get my certificate 🏆":"Back to map";
- $("winBtn").onclick=function(){ if(i===4) showCert(); else showMap(); };
-}
-function retry(i,msg){
- clearAll(); sBad(); show("s-win");
- $("winIcon").textContent="💪"; $("winTitle").textContent="Try again!";
- $("winText").textContent=msg; $("winBtn").textContent="Play again";
- $("winBtn").onclick=function(){ startMission(i) };
-}
-function showCert(){
- clearAll(); show("s-cert"); $("certName").textContent=me; sWin(); confetti();
-}
-$("certAgain").onclick=function(){ setDone(0); showMap(); };
-$("certOther").onclick=function(){ me=null; show("s-start"); };
-
-/* ---------- generic floaters (rAF) ---------- */
-function floaters(opts){
- // opts: spawn(stage)->{el,x,y,vx,vy,good}, gap ms, onTap(item,x,y), onExit(item)
- var st=$("stage"), items=[], last=performance.now(), nextSpawn=0;
- function loop(now){
-  var dt=Math.min(50,now-last)/1000; last=now;
-  var W=st.clientWidth, H=st.clientHeight;
-  nextSpawn-=dt*1000;
-  if(nextSpawn<=0){ nextSpawn=opts.gap*rnd(.7,1.3); var it=opts.spawn(W,H); if(it){ it.el.className="f"; it.el.onpointerdown=function(ev){ ev.preventDefault(); if(it.dead) return; it.dead=true; it.el.remove(); opts.onTap(it,it.x,it.y); }; st.appendChild(it.el); items.push(it);} }
-  items=items.filter(function(it){
-   if(it.dead) return false;
-   it.x+=it.vx*dt; it.y+=it.vy*dt;
-   it.el.style.left=it.x+"px"; it.el.style.top=it.y+"px";
-   if(it.x<-50||it.x>W+50||it.y<-50||it.y>H+50){ it.dead=true; it.el.remove(); if(opts.onExit) opts.onExit(it); return false; }
-   return true;
-  });
-  raf=requestAnimationFrame(loop);
- }
- raf=requestAnimationFrame(loop);
-}
-
-/* M1 clean the sea */
-function m1(i){
- var st=$("stage"); st.style.background="linear-gradient(#5ec8ff,#1d5fa8)";
- var n=0, goal=12;
- var trash=["🥤","🛍️","🍾","🥫","🧴","👟"], fish=["🐠","🐟","🐢","🐡"];
- floaters({gap:650,
-  spawn:function(W,H){ var bad=Math.random()<.28, el=document.createElement("div"); el.textContent=bad?pick(fish):pick(trash);
-    var y=rnd(40,H-40); return {el:el,x:W+30,y:y,vx:-rnd(60,120),vy:Math.sin(y)*12,good:!bad}; },
-  onTap:function(it,x,y){
-   if(it.good){ n++; sPop(); popText("+1",x,y,"#fff"); progress(n/goal); if(n>=goal) missionDone(i); }
-   else { sBad(); popText("Oops! Fish 🐠",x,y,"#ffe27a"); n=Math.max(0,n-1); progress(n/goal); }
-  }});
-}
-
-/* M2 coral song (memory) */
-function m2(i){
- var st=$("stage"); st.style.background="linear-gradient(#2a8fd0,#0d3f78 70%,#e8d3a0 70%)";
- var cols=["#ff6fb5","#ffd23f","#46d6a8","#9b5de5"], shells=["🐚","🐚","🐚","🐚"], pos=[[20,72],[40,86],[60,72],[80,86]];
- var spots=[], seq=[], ix=0, round=0, lock=true, planted=0;
- st.innerHTML="";
- pos.forEach(function(p,k){
-  var d=document.createElement("div"); d.className="spot"; d.style.left=p[0]+"%"; d.style.top=p[1]+"%"; d.style.background=cols[k]; d.style.opacity=.55; d.textContent=shells[k];
-  d.onpointerdown=function(e){ e.preventDefault(); if(lock) return; flash(k); if(k===seq[ix]){ ix++; if(ix>=seq.length){ lock=true; plant(); } } else { lock=true; sBad(); $("gSay").textContent="Oops! Watch again 👀"; later(play,1100);} };
-  st.appendChild(d); spots.push(d);
- });
- function flash(k){ sNote(k); spots[k].style.opacity=1; spots[k].style.transform="translate(-50%,-50%) scale(1.25)"; setTimeout(function(){spots[k].style.opacity=.55;spots[k].style.transform="translate(-50%,-50%)"},350); }
- function plant(){
-  planted++; progress(planted/4);
-  var c=document.createElement("div"); c.className="f"; c.textContent="🪸"; c.style.left=(15+planted*17)+"%"; c.style.top="28%"; c.style.fontSize="52px"; st.appendChild(c);
-  sPop(); $("gSay").textContent="Yes! Coral "+planted+" planted! 🪸";
-  if(planted>=4){ later(function(){missionDone(i)},900); } else { round++; later(newRound,1200); }
- }
- function newRound(){ seq=[]; for(var k=0;k<round+2;k++) seq.push(Math.floor(Math.random()*4)); play(); }
- function play(){
-  lock=true; ix=0; $("gSay").textContent="Watch the shells... 👀";
-  seq.forEach(function(k,j){ later(function(){flash(k)},800+j*700); });
-  later(function(){ lock=false; $("gSay").textContent="Your turn! Tap the same order 👆"; },800+seq.length*700);
- }
- newRound();
-}
-
-/* M3 cool the water */
-function m3(i){
- var st=$("stage"), temp=34;
- var th=document.createElement("div"); th.style.cssText="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.45);border-radius:14px;padding:6px 12px;font-size:22px;font-weight:bold;z-index:5";
- st.appendChild(th);
- function upd(){ th.textContent="🌡️ "+temp.toFixed(1)+"°C"; var t=(temp-28)/6; function mix(a,b){return a.map(function(v,k){return Math.round(v+(b[k]-v)*t)})}; var top=mix([90,200,255],[255,120,70]), bot=mix([20,90,170],[170,40,50]); st.style.background="linear-gradient(rgb("+top+"),rgb("+bot+"))"; progress((34-temp)/6); }
- upd();
- floaters({gap:600,
-  spawn:function(W,H){ var bad=Math.random()<.3, el=document.createElement("div"); el.textContent=bad?"☀️":"🧊"; return {el:el,x:rnd(30,W-30),y:-30,vx:0,vy:rnd(70,130),good:!bad}; },
-  onTap:function(it,x,y){
-   if(it.good){ temp=Math.max(28,temp-.5); sPop(); popText("-0.5°",x,y,"#fff"); upd(); if(temp<=28) later(function(){missionDone(i)},300); }
-   else { temp=Math.min(34,temp+1); sBad(); popText("+1° hot!",x,y,"#ffe27a"); upd(); }
-  }});
-}
-
-/* M4 stop the smoke */
-function m4(i){
- var st=$("stage"); st.style.background="linear-gradient(#8e8aa8,#cfe6ff)";
- var n=0, goal=12, miss=0, maxMiss=7;
- var f=document.createElement("div"); f.style.cssText="position:absolute;bottom:0;left:0;right:0;font-size:46px;text-align:center;letter-spacing:22px;z-index:1"; f.textContent="🏭🏭🏭"; st.appendChild(f);
- var ms=document.createElement("div"); ms.style.cssText="position:absolute;right:8px;top:8px;background:rgba(0,0,0,.4);border-radius:12px;padding:4px 10px;font-weight:bold;z-index:5"; st.appendChild(ms);
- function u(){ ms.textContent="Dirty sky: "+miss+"/"+maxMiss; st.style.background="linear-gradient(hsl(260,"+(10+ (maxMiss-miss)*4)+"%,"+(70-miss*6)+"%),#cfe6ff)"; }
- u();
- floaters({gap:620,
-  spawn:function(W,H){ var el=document.createElement("div"); el.textContent="💨"; el.style.fontSize="50px"; el.style.filter="grayscale(1) brightness(.5)"; return {el:el,x:[W*.2,W*.5,W*.8][Math.floor(Math.random()*3)]+rnd(-20,20),y:H-50,vx:rnd(-12,12),vy:-rnd(70,105)}; },
-  onTap:function(it,x,y){ n++; sPop(); popText("Clean! ☁️",x,y,"#fff"); progress(n/goal); if(n>=goal) missionDone(i); },
-  onExit:function(it){ if(it.y<0){ miss++; u(); sBad(); if(miss>=maxMiss) retry(i,"Too much smoke reached the sky. Tap faster this time!"); } }
- });
-}
-
-/* M5 helper or hurter */
-function m5(i){
- var st=$("stage"); st.style.background="linear-gradient(#b99bff,#6b3fd1)"; st.style.display="flex";
- var cards=[
-  ["🚰","Using a refillable water bottle",1,"Less plastic goes in the sea."],
-  ["🛍️","Throwing plastic bags into the sea",0,"Turtles think bags are jellyfish and eat them."],
-  ["🧹","Picking up trash on the beach",1,"The trash cannot float into the sea."],
-  ["🥤","Leaving cups on the sand",0,"The wind and waves take them into the sea."],
-  ["👜","Using a cloth bag to shop",1,"You can use it again and again."],
-  ["🎣","Dropping old fishing nets in the sea",0,"Animals get stuck in the nets."],
-  ["♻️","Putting cans in the recycling bin",1,"Cans get a new life."],
-  ["🥡","Using lots of one-time plastic",0,"One-time plastic becomes trash very fast."],
-  ["🌴","Saying no to plastic straws",1,"Small choices help big!"]
- ];
- for(var k=cards.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=cards[k];cards[k]=cards[j];cards[j]=t}
- var idx=0, right=0, goal=7, lock=false;
+ var st=$("stage"); st.style.background="linear-gradient(#b99bff,#6b3fd1)";
+ var qs=STAGES[i].qs, idx=0;
  function render(){
-  if(idx>=cards.length){ idx=0; }
-  var c=cards[idx]; lock=false;
-  st.innerHTML='<div style="width:100%;display:flex;flex-direction:column;padding:10px"><div class="card"><div class="e">'+c[0]+'</div>'+c[1]+'</div>'+
-   '<div id="fb" style="text-align:center;font-size:18px;font-weight:bold;min-height:50px;padding:8px"></div>'+
-   '<div style="display:flex;justify-content:center;gap:10px"><button class="btn" id="bh" style="background:linear-gradient(#c8ffe0,#46d6a8);box-shadow:0 5px 0 #1f8f6c">💚 Helper</button><button class="btn" id="bu" style="background:linear-gradient(#ffd0d0,#ff7a7a);box-shadow:0 5px 0 #b03a3a">💔 Hurter</button></div></div>';
-  $("bh").onclick=function(){ans(1)}; $("bu").onclick=function(){ans(0)};
- }
- function ans(a){
-  if(lock) return; lock=true; var c=cards[idx], ok=(a===c[2]);
-  if(ok){ right++; sPop(); progress(right/goal); $("fb").textContent="✅ Correct! "+c[3]; $("fb").style.color="#fff"; }
-  else { sBad(); $("fb").textContent="❌ Not this time. "+c[3]; $("fb").style.color="#ffe27a"; }
-  idx++;
-  if(right>=goal){ later(function(){missionDone(i)},1300); } else later(render,1900);
+  var c=qs[idx], p=PLAYERS[c.who];
+  $("turn").textContent=c.who+"'s turn 🎤"; $("turn").style.background=p.suit; $("turn").style.color="#fff";
+  var opts=[{t:c.a,ok:1}].concat(c.w.map(function(t){return {t:t,ok:0}}));
+  for(var k=opts.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=opts[k];opts[k]=opts[j];opts[j]=t}
+  var h='<div style="width:100%;display:flex;flex-direction:column;padding:8px"><div class="card" style="font-size:21px;border:5px solid '+p.suit+'"><div style="font-size:15px;color:'+p.suit+'">Question '+(idx+1)+' of 3 · '+c.who+'</div><div class="e" style="font-size:56px">'+c.e+'</div>'+c.q+'</div><div id="fb" style="text-align:center;font-size:17px;font-weight:bold;min-height:46px;padding:6px"></div><div style="display:flex;flex-direction:column;align-items:center">';
+  opts.forEach(function(o,k){ h+='<button class="btn small" data-k="'+k+'" style="width:92%;font-size:17px">'+o.t+'</button>'; });
+  h+='</div></div>';
+  st.innerHTML=h; var locked=false;
+  Array.prototype.forEach.call(st.querySelectorAll("button"),function(b){
+   b.onclick=function(){
+    if(locked) return; var o=opts[+b.getAttribute("data-k")];
+    if(o.ok){ locked=true; sPop(); idx++; progress(idx/3); $("fb").textContent="✅ Correct! "+c.f; $("fb").style.color="#fff"; b.style.background="linear-gradient(#c8ffe0,#46d6a8)";
+     later(function(){ if(idx>=3) stageDone(i); else render(); },1900); }
+    else { sBad(); b.disabled=true; b.style.opacity=.4; $("fb").textContent="❌ Try again, "+c.who+"!"; $("fb").style.color="#ffe27a"; }
+   };
+  });
  }
  render();
 }
-
+function stageDone(i){
+ clearAll(); sWin(); confetti();
+ if(done<=i) done=i+1;
+ show("s-win");
+ $("winTitle").textContent="Stage "+(i+1)+" complete!";
+ $("winIcon").textContent=STAGES[i].icon+"🎉";
+ $("winText").textContent=STAGES[i].win;
+ $("winBtn").textContent=(i===1)?"Get our certificate 🏆":"Next stage";
+ $("winBtn").onclick=function(){ if(i===1) showCert(); else showMap(); };
+}
+function showCert(){ clearAll(); show("s-cert"); sWin(); confetti(); }
+$("certAgain").onclick=function(){ done=0; showMap(); };
 buildChooser();
 document.addEventListener("touchend",function(){unlockIOS();ac()},{once:true});document.addEventListener("pointerdown",function(){unlockIOS();ac()},{once:true});
 })();
