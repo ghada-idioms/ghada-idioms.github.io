@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Magic Lovebird Name Picker - Mrs. Ghada's English Class</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#9b6bd3; --magenta:#e85aa4; --sky:#7ec8e3; --lime:#a8d86a;
+    --orange:#f5a05a; --blush:#f7c8d8; --deep:#5b3a7a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:'Comic Neue','Comic Sans MS',sans-serif;
+    background:linear-gradient(160deg,#fdf0f7 0%,#efe6fb 45%,#e3f4fb 100%);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    color:var(--deep); padding:14px;
+  }
+  header{text-align:center; margin:6px 0 4px;}
+  h1{font-size:clamp(26px,5vw,44px); font-weight:700; color:var(--purple);
+     text-shadow:2px 2px 0 #fff;}
+  .subtitle{font-size:clamp(15px,2.6vw,22px); color:var(--magenta); font-weight:700; margin-top:2px;}
+  .controls{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; margin:12px 0;}
+  .btn{
+    font-family:inherit; font-weight:700; border:none; cursor:pointer;
+    border-radius:999px; padding:14px 30px; font-size:clamp(17px,2.8vw,23px);
+    color:#fff; background:linear-gradient(135deg,var(--magenta),var(--purple));
+    box-shadow:0 5px 0 #c04a86, 0 8px 16px rgba(91,58,122,.25);
+    transition:transform .12s, box-shadow .12s;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 #c04a86;}
+  .btn:disabled{opacity:.55; cursor:not-allowed; transform:none;}
+  .btn.secondary{background:linear-gradient(135deg,var(--sky),var(--lime)); box-shadow:0 5px 0 #5fa8c4, 0 8px 16px rgba(91,58,122,.2); font-size:clamp(14px,2.2vw,18px); padding:10px 20px;}
+  .btn.secondary:active{box-shadow:0 1px 0 #5fa8c4;}
+  .chk{display:flex; align-items:center; gap:8px; background:#fff; border:3px solid var(--blush);
+       border-radius:999px; padding:10px 18px; font-size:clamp(14px,2.2vw,18px); font-weight:700; cursor:pointer;}
+  .chk input{width:22px; height:22px; accent-color:var(--magenta); cursor:pointer;}
+  .counter{font-weight:700; color:var(--deep); background:#fff; border:3px solid var(--lime); border-radius:999px; padding:10px 18px; font-size:clamp(14px,2.2vw,18px);}
+
+  #stage{
+    position:relative; width:100%; max-width:920px;
+    background:rgba(255,255,255,.55); border:4px dashed var(--blush); border-radius:28px;
+    padding:26px 16px 20px; margin-top:6px; min-height:340px;
+  }
+  #garden{display:flex; flex-wrap:wrap; gap:18px 14px; justify-content:center; align-items:flex-end;}
+  .egg-wrap{display:flex; flex-direction:column; align-items:center; width:clamp(86px,13vw,128px);}
+  .egg{
+    width:clamp(64px,9.5vw,92px); height:clamp(82px,12vw,118px);
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow:inset -8px -10px 0 rgba(0,0,0,.08), 0 6px 10px rgba(91,58,122,.18);
+    position:relative; display:flex; align-items:center; justify-content:center;
+    transition:transform .25s;
+  }
+  .egg::before{ /* shine */
+    content:""; position:absolute; top:12%; left:18%; width:26%; height:20%;
+    background:rgba(255,255,255,.75); border-radius:50%; transform:rotate(-20deg);
+  }
+  .egg-name{
+    margin-top:8px; font-weight:700; font-size:clamp(15px,2.6vw,21px);
+    color:var(--deep); background:#fff; padding:3px 12px; border-radius:999px;
+    border:2.5px solid var(--blush); white-space:nowrap;
+  }
+  .egg-wrap.chosen .egg{animation:wiggle .5s ease-in-out 3;}
+  @keyframes wiggle{0%,100%{transform:rotate(0) scale(1);}25%{transform:rotate(-8deg) scale(1.08);}75%{transform:rotate(8deg) scale(1.08);}}
+  .egg-wrap.cracked .egg{animation:crackOpen .55s ease-in forwards;}
+  @keyframes crackOpen{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.18) rotate(-4deg);}
+    100%{transform:scale(1.12) rotate(0); filter:brightness(1.12); }
+  }
+  .egg-wrap.cracked .egg::after{
+    content:"💜"; position:absolute; top:38%; left:50%; transform:translate(-50%,-50%);
+    font-size:clamp(22px,4vw,34px);
+  }
+  .egg-wrap.cracked .egg-name{border-color:var(--magenta); color:var(--magenta); transform:scale(1.12);}
+
+  #bird{
+    position:absolute; width:64px; height:64px; font-size:54px; line-height:64px;
+    text-align:center; z-index:5; left:0; top:0; pointer-events:none;
+    transition-property:left,top; transition-timing-function:ease-in-out;
+    filter:drop-shadow(2px 4px 4px rgba(91,58,122,.35));
+  }
+  #bird.flying{animation:flap .28s ease-in-out infinite;}
+  @keyframes flap{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-10px) rotate(6deg);}}
+  #bird.happy{animation:happy .5s ease-in-out 4;}
+  @keyframes happy{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+
+  .picked-area{width:100%; max-width:920px; margin-top:14px; text-align:center;}
+  .picked-title{font-weight:700; font-size:clamp(15px,2.4vw,19px); color:var(--purple);}
+  #pickedList{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; min-height:20px;}
+  .chip{background:var(--blush); border:2px solid var(--magenta); color:var(--deep);
+        border-radius:999px; padding:5px 14px; font-weight:700; font-size:clamp(14px,2.2vw,17px);}
+
+  /* popup */
+  #overlay{
+    position:fixed; inset:0; background:rgba(91,58,122,.45); display:none;
+    align-items:center; justify-content:center; z-index:50; padding:16px;
+  }
+  #overlay.show{display:flex;}
+  #card{
+    background:#fff; border-radius:30px; border:6px solid var(--magenta);
+    padding:30px 34px 26px; text-align:center; max-width:440px; width:100%;
+    box-shadow:0 20px 50px rgba(0,0,0,.3); animation:pop .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop{0%{transform:scale(.3); opacity:0;}100%{transform:scale(1); opacity:1;}}
+  #card .cheer{font-size:clamp(18px,3vw,24px); font-weight:700; color:var(--purple);}
+  #card .bigname{font-size:clamp(40px,9vw,64px); font-weight:700; color:var(--magenta); margin:8px 0 4px; line-height:1.1;}
+  #card .hearts{font-size:26px; margin-bottom:14px;}
+  #card .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  #card .btn{padding:12px 24px; font-size:clamp(15px,2.6vw,19px);}
+  #card .btn.ghost{background:#fff; color:var(--purple); border:3px solid var(--purple); box-shadow:0 4px 0 #d9c8ef;}
+  #card .btn.ghost:active{box-shadow:0 1px 0 #d9c8ef;}
+
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:60; display:none;}
+  footer{margin-top:auto; padding:18px 0 8px; font-weight:700; color:var(--purple); font-size:clamp(14px,2.4vw,18px); text-align:center;}
+  #muteBtn{position:fixed; top:10px; right:10px; z-index:40; background:#fff; border:3px solid var(--sky);
+           border-radius:50%; width:48px; height:48px; font-size:22px; cursor:pointer;}
+  .alldone{margin-top:10px; font-weight:700; color:var(--magenta); font-size:clamp(16px,2.6vw,20px); display:none;}
+</style>
+</head>
+<body>
+<button id="muteBtn" title="Sound on/off">🔊</button>
+<header>
+  <h1>🦜 The Magic Lovebird 🦜</h1>
+  <div class="subtitle">Tap the button and let the lovebird choose a name!</div>
+</header>
+
+<div class="controls">
+  <button class="btn" id="pickBtn">Fly, little lovebird! ✨</button>
+  <label class="chk"><input type="checkbox" id="removeChk" checked> Remove a girl after she is picked</label>
+  <button class="btn secondary" id="resetBtn">Reset eggs 🔄</button>
+  <div class="counter" id="counter">Eggs waiting: 11</div>
+</div>
+
+<div id="stage">
+  <div id="bird">🦜</div>
+  <div id="garden"></div>
+</div>
+<div class="alldone" id="allDone">All 11 girls had a turn! Press Reset eggs to play again 🎉</div>
+
+<div class="picked-area">
+  <div class="picked-title">Already picked 🌸</div>
+  <div id="pickedList"></div>
+</div>
+
+<div id="overlay">
+  <div id="card">
+    <div class="cheer" id="cheer">The lovebird chose...</div>
+    <div class="bigname" id="bigName">Name</div>
+    <div class="hearts">💜 💗 💙 💚 🧡</div>
+    <div class="row">
+      <button class="btn" id="nextBtn">OK, next! 🌸</button>
+      <button class="btn ghost" id="keepBtn">Keep her egg ↩</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<footer>Mrs. Ghada's English Class 💜</footer>
+
+<script>
+const NAMES = ["Leena","Lana","Reema","Aseel","Hoor","Miral","Mera","Maryam","Jwana","Fatimah","Wejdan"];
+const COLORS = ["#c9a7eb","#f49ac1","#a5dcf0","#c8e69a","#f8c191","#f7c8d8","#b79ae0","#f2aecb","#b2e0ee","#bde39a","#f9b98a"];
+const CHEERS = ["The lovebird chose...","Tweet tweet! It is...","Drumroll please...","Magic wings picked...","A little birdie says..."];
+
+let available = NAMES.slice();
+let picked = [];
+let busy = false;
+let currentName = null;
+let muted = false;
+let audioCtx = null;
+
+const stage = document.getElementById('stage');
+const garden = document.getElementById('garden');
+const bird = document.getElementById('bird');
+const pickBtn = document.getElementById('pickBtn');
+const resetBtn = document.getElementById('resetBtn');
+const removeChk = document.getElementById('removeChk');
+const counter = document.getElementById('counter');
+const pickedList = document.getElementById('pickedList');
+const overlay = document.getElementById('overlay');
+const bigName = document.getElementById('bigName');
+const cheer = document.getElementById('cheer');
+const nextBtn = document.getElementById('nextBtn');
+const keepBtn = document.getElementById('keepBtn');
+const allDone = document.getElementById('allDone');
+const muteBtn = document.getElementById('muteBtn');
+
+function randInt(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function colorFor(name){ return COLORS[NAMES.indexOf(name) % COLORS.length]; }
+
+/* ---------- sound ---------- */
+function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+function tick(){
+  if(muted) return;
+  try{
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.type='triangle'; o.frequency.value = 520 + randInt(200);
+    g.gain.setValueAtTime(.06, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .08);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .09);
+  }catch(e){}
+}
+function sparkle(){
+  if(muted) return;
+  try{
+    const c = ac();
+    [660, 880, 1100, 1320].forEach((f,i)=>{
+      const o = c.createOscillator(), g = c.createGain();
+      o.type='sine'; o.frequency.value = f;
+      const t = c.currentTime + i*.11;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.12, t + .03);
+      g.gain.exponentialRampToValueAtTime(.001, t + .35);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .4);
+    });
+  }catch(e){}
+}
+muteBtn.onclick = ()=>{ muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊'; };
+
+/* ---------- render ---------- */
+function renderEggs(){
+  garden.innerHTML = '';
+  available.forEach(name=>{
+    const w = document.createElement('div');
+    w.className = 'egg-wrap'; w.dataset.name = name;
+    const e = document.createElement('div');
+    e.className = 'egg'; e.style.background = colorFor(name);
+    const label = document.createElement('div');
+    label.className = 'egg-name'; label.textContent = name;
+    w.appendChild(e); w.appendChild(label);
+    garden.appendChild(w);
+  });
+  counter.textContent = 'Eggs waiting: ' + available.length;
+  allDone.style.display = available.length ? 'none' : 'block';
+}
+function renderPicked(){
+  pickedList.innerHTML = '';
+  picked.forEach(n=>{
+    const c = document.createElement('span');
+    c.className = 'chip'; c.textContent = '💜 ' + n;
+    pickedList.appendChild(c);
+  });
+}
+function parkBird(){
+  bird.classList.remove('flying');
+  bird.style.transitionDuration = '0s';
+  bird.style.left = '6px';
+  bird.style.top = '6px';
+}
+
+/* ---------- picking ---------- */
+function eggCenter(name){
+  const el = garden.querySelector('.egg-wrap[data-name="' + name + '"] .egg');
+  if(!el) return null;
+  const s = stage.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  return { x: r.left - s.left + r.width/2, y: r.top - s.top + r.height*.3 };
+}
+function moveBirdTo(name, dur){
+  const p = eggCenter(name);
+  if(!p) return;
+  bird.style.transitionDuration = dur + 'ms';
+  bird.style.left = (p.x - 32) + 'px';
+  bird.style.top = (p.y - 52) + 'px';
+}
+
+function pick(){
+  if(busy) return;
+  if(available.length === 0){ allDone.style.display = 'block'; return; }
+  busy = true;
+  pickBtn.disabled = true; resetBtn.disabled = true;
+
+  const target = available[randInt(available.length)];
+
+  // build hop sequence ending on target
+  const nHops = Math.min(9 + randInt(5), Math.max(available.length * 2, 8));
+  const hops = [];
+  let prev = null;
+  for(let i = 0; i < nHops - 1; i++){
+    let n;
+    do { n = available[randInt(available.length)]; } while(available.length > 1 && n === prev);
+    hops.push(n); prev = n;
+  }
+  if(hops[hops.length-1] === target && available.length > 1){
+    let n; do { n = available[randInt(available.length)]; } while(n === target);
+    hops[hops.length-1] = n;
+  }
+  hops.push(target);
+
+  const n = hops.length;
+  const durs = hops.map((_,i)=>{
+    if(n === 1) return 400;
+    const t = i/(n-1);
+    if(t < .55) return Math.round(260 - 150*(t/.55));
+    const u = (t-.55)/.45;
+    return Math.round(110 + 590*u*u);
+  });
+
+  bird.classList.add('flying');
+  let time = 60;
+  hops.forEach((name,i)=>{
+    setTimeout(()=>{ moveBirdTo(name, durs[i]); tick(); }, time);
+    time += durs[i];
+  });
+
+  setTimeout(()=>{
+    bird.classList.remove('flying');
+    bird.classList.add('happy');
+    const wrap = garden.querySelector('.egg-wrap[data-name="' + target + '"]');
+    if(wrap) wrap.classList.add('chosen');
+    tick();
+  }, time + 120);
+
+  setTimeout(()=>{
+    bird.classList.remove('happy');
+    const wrap = garden.querySelector('.egg-wrap[data-name="' + target + '"]');
+    if(wrap){ wrap.classList.remove('chosen'); wrap.classList.add('cracked'); }
+    sparkle();
+    currentName = target;
+    cheer.textContent = CHEERS[randInt(CHEERS.length)];
+    bigName.textContent = target;
+    keepBtn.textContent = removeChk.checked ? 'Keep her egg ↩' : 'Remove her egg 🥚';
+    overlay.classList.add('show');
+    launchConfetti();
+  }, time + 1000);
+}
+
+function closePopup(remove){
+  overlay.classList.remove('show');
+  if(remove && currentName){
+    picked.push(currentName);
+    available = available.filter(n => n !== currentName);
+  }
+  currentName = null;
+  renderEggs();
+  renderPicked();
+  parkBird();
+  busy = false;
+  pickBtn.disabled = false; resetBtn.disabled = false;
+}
+nextBtn.onclick = ()=> closePopup(removeChk.checked);
+keepBtn.onclick = ()=> closePopup(!removeChk.checked);
+
+function reset(){
+  if(busy) return;
+  available = NAMES.slice();
+  picked = [];
+  renderEggs();
+  renderPicked();
+  parkBird();
+}
+resetBtn.onclick = reset;
+pickBtn.onclick = pick;
+
+/* ---------- confetti ---------- */
+const cvs = document.getElementById('confetti');
+const ctx = cvs.getContext('2d');
+function launchConfetti(){
+  cvs.width = innerWidth; cvs.height = innerHeight;
+  cvs.style.display = 'block';
+  const cols = ['#9b6bd3','#e85aa4','#7ec8e3','#a8d86a','#f5a05a','#f7c8d8'];
+  const parts = [];
+  for(let i = 0; i < 140; i++){
+    parts.push({
+      x: innerWidth/2 + (Math.random()-.5)*160,
+      y: innerHeight/2,
+      vx: (Math.random()-.5)*14,
+      vy: -6 - Math.random()*9,
+      s: 5 + Math.random()*7,
+      c: cols[randInt(cols.length)],
+      r: Math.random()*Math.PI,
+      vr: (Math.random()-.5)*.3,
+      heart: Math.random() < .2
+    });
+  }
+  let frames = 0;
+  (function anim(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    let alive = false;
+    parts.forEach(p=>{
+      p.vy += .28; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if(p.y < innerHeight + 20) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c;
+      if(p.heart){ ctx.font = p.s*2.4 + 'px serif'; ctx.fillText('💜', -p.s, p.s/2); }
+      else ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*.6);
+      ctx.restore();
+    });
+    frames++;
+    if(alive && frames < 240) requestAnimationFrame(anim);
+    else cvs.style.display = 'none';
+  })();
+}
+
+window.addEventListener('resize', ()=>{ if(!busy) parkBird(); });
+renderEggs();
+renderPicked();
+parkBird();
+</script>
+</body>
+</html>
