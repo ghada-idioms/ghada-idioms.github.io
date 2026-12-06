@@ -58,13 +58,13 @@
   #opts{position:relative; display:flex; flex-wrap:wrap; gap:16px 14px; justify-content:center; align-items:flex-end; padding-top:78px; margin-top:6px;}
   .egg{
     font-family:inherit; font-weight:700; border:none; cursor:pointer; position:relative;
-    min-width:clamp(120px,22vw,190px); padding:30px 18px 26px;
+    min-width:clamp(120px,22vw,190px); min-height:clamp(120px,19vw,170px); display:flex; align-items:center; justify-content:center; padding:34px 18px 22px;
     font-size:clamp(19px,3.8vw,32px); line-height:1.15; color:#fff; text-align:center;
-    border-radius:50% 50% 46% 46% / 64% 64% 36% 36%;
+    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
     box-shadow:inset -8px -10px 0 rgba(0,0,0,.1), 0 7px 12px rgba(91,58,122,.22);
     transition:transform .2s, opacity .3s, filter .3s;
   }
-  .egg.wide{border-radius:46px / 56px; min-width:min(100%,430px); font-size:clamp(16px,3vw,25px); padding:20px 22px; flex:1 1 300px; max-width:100%;}
+  .egg.wide{min-height:0; border-radius:46px / 56px; min-width:min(100%,430px); font-size:clamp(16px,3vw,25px); padding:20px 22px; flex:1 1 300px; max-width:100%;}
   .egg::before{content:""; position:absolute; top:10%; left:14%; width:20%; height:16%; background:rgba(255,255,255,.7); border-radius:50%; transform:rotate(-20deg);}
   .egg.dark{color:var(--ink);}
   .egg:active{transform:scale(.96);}
@@ -242,7 +242,7 @@ $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted 
 function perch(){
   bird.classList.remove('flying','happy');
   bird.style.transitionDuration = '0s';
-  bird.style.left = '10px'; bird.style.top = '6px';
+  bird.style.left = '14px'; bird.style.top = (opts.offsetTop + 8) + 'px';
 }
 function birdTo(el, dur){
   const a = arena.getBoundingClientRect(), r = el.getBoundingClientRect();
