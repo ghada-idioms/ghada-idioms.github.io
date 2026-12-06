@@ -114,6 +114,23 @@
   .tip{margin-top:12px; font-weight:700; color:var(--teal); font-size:clamp(14px,2.4vw,18px); text-align:center;}
   .row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:14px;}
 
+
+  /* name picker */
+  #pickBox{position:relative; display:none; flex-direction:column; align-items:center; padding:6px 0 4px;}
+  #pickBox.show{display:flex;}
+  #pickTitle{font-weight:700; color:var(--orange); font-size:clamp(18px,3.4vw,28px); text-align:center; margin-bottom:8px;}
+  #nests{position:relative; display:flex; flex-wrap:wrap; gap:46px 12px; justify-content:center; padding-top:58px; width:100%;}
+  .nest{font-family:inherit; font-weight:700; border:4px solid #fff; color:#fff; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; min-width:clamp(92px,17vw,140px); padding:16px 10px 12px; font-size:clamp(17px,3.2vw,26px); text-align:center; box-shadow:inset -6px -8px 0 rgba(0,0,0,.1), 0 5px 10px rgba(91,58,122,.2); transition:transform .25s, opacity .3s; cursor:default;}
+  .nest.dark{color:var(--ink);}
+  .nest.used{opacity:.35; filter:grayscale(.7); text-decoration:line-through;}
+  .nest.glow{transform:scale(1.18); outline:5px solid var(--yellow);}
+  .nest.win{transform:scale(1.35); outline:6px solid var(--yellow); z-index:3; animation:winpulse .7s ease-in-out infinite alternate;}
+  @keyframes winpulse{from{box-shadow:0 0 10px 2px #fff,0 0 24px 8px rgba(232,90,164,.5);}to{box-shadow:0 0 18px 6px #fff,0 0 40px 16px rgba(168,216,106,.7);}}
+  #pBird{position:absolute; width:56px; height:56px; font-size:46px; line-height:56px; text-align:center; z-index:5; left:10px; top:0; pointer-events:none; transition:left .25s ease-in-out, top .25s ease-in-out; filter:drop-shadow(2px 4px 4px rgba(91,58,122,.35));}
+  #turnBanner{margin-top:62px; font-weight:700; font-size:clamp(26px,6.4vw,54px); color:var(--red); text-shadow:2px 2px 0 #fff; text-align:center; min-height:1.2em;}
+  #pickBox .row{margin-top:10px;}
+  #turnPill{display:none; background:#fde2ee; border:3px solid var(--salmon); border-radius:999px; padding:4px 16px; font-weight:700; color:#a02a64; font-size:clamp(14px,2.6vw,20px); margin-left:8px;}
+
   #confetti{position:fixed; inset:0; pointer-events:none; z-index:60; display:none;}
   #muteBtn{position:fixed; top:10px; right:10px; z-index:40; background:#fff; border:3px solid var(--turq); border-radius:50%; width:48px; height:48px; font-size:22px; cursor:pointer;}
   footer{margin-top:auto; padding:18px 0 8px; font-weight:700; color:var(--teal); font-size:clamp(14px,2.4vw,18px); text-align:center;}
@@ -144,12 +161,20 @@
     <div class="pill star" id="hearts">💜 0</div>
   </div>
   <div id="arena">
-    <span id="qtype">Question</span>
+    <div id="pickBox">
+      <div id="pickTitle">Who is next? 🦜</div>
+      <div id="nests"><div id="pBird">🦜</div></div>
+      <div id="turnBanner"></div>
+      <div class="row"><button class="btn small" id="goBtn" style="display:none">Show my question ▶</button><button class="btn teal small" id="resetNames">Reset names 🔄</button></div>
+    </div>
+    <div id="qbody">
+    <span id="qtype">Question</span><span id="turnPill"></span>
     <div id="prompt"></div>
     <div id="sentence"></div>
     <div id="bird">🦜</div>
     <div id="opts"></div>
     <div id="feedback"><div id="fbText"></div><button class="btn teal" id="nextBtn">Next 🌸</button></div>
+    </div>
   </div>
 </section>
 
@@ -212,6 +237,8 @@ const EGGCOL = [["#9b6bd3",0],["#e85aa4",0],["#7ec8e3",1],["#a8d86a",1],["#f5a05
 const GOOD = ["Yes! That's right! 🎉","Picture-perfect! 💜","Tweet tweet! Correct! 🌟","Brilliant, word artist! ✨","You nailed it! 🦜"];
 const TRY = ["Not quite. Read it once more and try again 🌸","Oops! Think about the picture it makes and try again 💛","Almost! Look at the clue words, then try again 🔍"];
 
+const NAMES = ['Leena','Lana','Reema','Aseel','Hoor','Miral','Mera','Maryam','Jwana','Fatimah','Wejdan'];
+let usedNames = [], pickTimer = null, curName = '';
 let qi = 0, hearts = 0, tries = 0, busy = false, muted = false, audioCtx = null, played = [];
 
 const $ = id => document.getElementById(id);
@@ -253,11 +280,71 @@ function birdTo(el, dur){
 
 /* ---------- quiz ---------- */
 function startGame(){
-  qi = 0; hearts = 0; played = [];
+  qi = 0; hearts = 0; played = []; usedNames = [];
   ac();
   show('quiz');
   loadQ();
 }
+/* ---------- name picker ---------- */
+function buildNests(){
+  const box = $('nests'); box.querySelectorAll('.nest').forEach(n => n.remove());
+  NAMES.forEach((nm, i) => {
+    const b = document.createElement('div');
+    b.className = 'nest' + (EGGCOL[i % 6][1] ? ' dark' : '') + (usedNames.includes(nm) ? ' used' : '');
+    b.style.background = EGGCOL[i % 6][0]; b.textContent = nm; b.dataset.n = nm;
+    box.appendChild(b);
+  });
+}
+function pBirdTo(el){
+  const a = $('nests').getBoundingClientRect(), r = el.getBoundingClientRect();
+  const pb = $('pBird');
+  pb.style.left = (r.left - a.left + r.width/2 - 28) + 'px';
+  pb.style.top = (r.top - a.top - 52) + 'px';
+}
+function startPick(){
+  clearTimeout(pickTimer);
+  if(usedNames.length >= NAMES.length) usedNames = [];
+  $('qbody').style.display = 'none';
+  $('pickBox').classList.add('show');
+  $('goBtn').style.display = 'none'; $('resetNames').disabled = true;
+  $('turnBanner').textContent = '';
+  $('pickTitle').textContent = 'Who is next? 🦜';
+  buildNests();
+  const avail = NAMES.filter(n => !usedNames.includes(n));
+  const winner = avail[randInt(avail.length)];
+  const nodes = {}; $('nests').querySelectorAll('.nest').forEach(n => nodes[n.dataset.n] = n);
+  const pb = $('pBird'); pb.style.transition = 'none'; pb.style.left = '10px'; pb.style.top = '0px';
+  void pb.offsetWidth; pb.style.transition = '';
+  const hops = 8 + randInt(5); let k = 0, last = null;
+  (function step(){
+    let nm;
+    if(k < hops){
+      do { nm = avail[randInt(avail.length)]; } while(avail.length > 1 && nm === last);
+      last = nm; k++;
+    } else { nm = winner; }
+    Object.values(nodes).forEach(n => n.classList.remove('glow'));
+    nodes[nm].classList.add('glow'); pBirdTo(nodes[nm]); hop();
+    if(k < hops || nm !== winner){ pickTimer = setTimeout(step, 150 + k*k*5); if(k >= hops) k = hops; return; }
+    pickTimer = setTimeout(()=>{
+      Object.values(nodes).forEach(n => n.classList.remove('glow'));
+      nodes[winner].classList.add('win');
+      curName = winner; usedNames.push(winner);
+      $('turnBanner').textContent = winner + ", it's your turn! 💜";
+      $('pickTitle').textContent = '🎉';
+      sparkle(); burst(50);
+      $('goBtn').style.display = 'inline-block'; $('resetNames').disabled = false;
+      $('pBird').classList.add('happy');
+      setTimeout(()=>$('pBird').classList.remove('happy'), 1600);
+    }, 450);
+  })();
+}
+$('goBtn').onclick = () => {
+  $('pickBox').classList.remove('show'); $('qbody').style.display = '';
+  $('turnPill').textContent = '🦜 ' + curName + "'s turn"; $('turnPill').style.display = 'inline-block';
+  perch();
+};
+$('resetNames').onclick = () => { usedNames = []; startPick(); };
+
 function loadQ(){
   const q = QS[qi];
   tries = 0; busy = false;
@@ -282,7 +369,7 @@ function loadQ(){
     b.onclick = () => choose(b);
     opts.appendChild(b);
   });
-  perch();
+  startPick();
 }
 function choose(egg){
   if(busy) return;
