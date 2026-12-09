@@ -80,8 +80,9 @@
   @keyframes yay { 0%{transform:scale(1)} 50%{transform:scale(1.07)} 100%{transform:scale(1)} }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
 
-  .sentence { font-size:26px; color:#7a2d52; font-weight:bold; line-height:1.5; }
-  .sentence .pic { font-size:44px; vertical-align:middle; margin:0 8px; }
+  .sentence { font-size:25px; color:#7a2d52; font-weight:bold; line-height:1.5; }
+  .sentence .pic { font-size:40px; vertical-align:middle; margin:0 8px; }
+  .nowrap { white-space:nowrap; }
   .blank { display:inline-block; min-width:88px; border-bottom:4px solid #ff5fa2; color:#e75480; }
   .feedback { min-height:36px; font-size:21px; font-weight:bold; margin-top:12px; color:#e75480; }
 
@@ -294,7 +295,7 @@ function renderQ(){
   } else {
     var q2=part2[qi];
     tag.textContent='Part 2 · Finish the sentence ('+(qi+1)+'/'+part2.length+')';
-    html+='<div class="sentence"><span class="pic">'+q2.pic+'</span>'+q2.before+' <span class="blank" id="blank">?</span>'+q2.after+'</div>';
+    html+='<div class="sentence"><span class="pic">'+q2.pic+'</span>'+q2.before+' <span class="nowrap"><span class="blank" id="blank">?</span>'+q2.after+'</span></div>';
     html+='<div class="listen-row" style="margin-top:10px"><button class="hear" data-say="'+q2.say+'">🔊 Hear the sentence</button></div>';
   }
   var cur=(part===1)?part1[qi]:part2[qi];
