@@ -131,7 +131,7 @@ function round(part,list,n){
  if(n>=list.length){if(part===1){show('mid');say('Yay! Part two!');}else finish();return}
  const i=list[n];const o=opts(i);let h=`<div class="bar">Part ${part} · Question ${n+1} of ${list.length} · ⭐ ${stars}</div>`;
  if(part===1){
-  h+=`<img class="pic" src="${IMG[i]}" alt=""><p>What is this? Pick the right words!</p>`+o.map(k=>`<div class="row"><button class="opt" data-k="${k}">${W[k]}</button><button class="spk" data-s="${k}" aria-label="Listen: ${W[k]}">🔊</button></div>`).join('');
+  h+=`<img class="pic" src="${IMG[i]}" alt=""><p class="qline">Listen and repeat: <b>Which picture shows this activity? ${W[i]}</b> <button class="spk" id="qrep" aria-label="Hear the question again">🔊</button></p><p>Pick the right words!</p>`+o.map(k=>`<div class="row"><button class="opt" data-k="${k}">${W[k]}</button><button class="spk" data-s="${k}" aria-label="Listen: ${W[k]}">🔊</button></div>`).join('');
  }else{
   h+=`<p>Listen: <button class="spk" id="rep" aria-label="Replay the activity">🔊</button></p><p style="font-size:22px">${W[i]}</p><div class="grid">`+o.map(k=>`<button class="pbtn" data-k="${k}"><img src="${IMG[k]}" alt=""></button>`).join('')+`</div>`;
  }
@@ -140,6 +140,7 @@ function round(part,list,n){
  const q=$('play');
  q.querySelectorAll('[data-s]').forEach(b=>b.onclick=e=>{e.stopPropagation();say(W[b.dataset.s])});
  if($('rep'))$('rep').onclick=()=>say(W[i]);
+ if($('qrep'))$('qrep').onclick=e=>{e.stopPropagation();say('Which one is '+W[i]+'?')};
  q.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
   if(locked)return;const k=+b.dataset.k;
   if(k===i){locked=true;b.classList.add('ok');q.querySelectorAll('.spk').forEach(s=>s.disabled=true);stars++;sGood();confetti();const p=praise[Math.random()*6|0];$('msg').textContent='⭐ '+p;say([W[i],p],()=>setTimeout(()=>round(part,list,n+1),350))}
