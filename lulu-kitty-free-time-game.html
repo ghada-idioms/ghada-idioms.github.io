@@ -53,6 +53,7 @@ p{margin:8px 0}
 <audio id="voiceTrack" preload="auto"></audio>
 <audio id="musicTrack" preload="metadata" loop></audio>
 <script src="2-lulu-free-time-media-v1.js"></script>
+<script src="lulu-prompt-clip-v1.js"></script>
 <script>
 
 const W=["play board games","play video games","catch a ball","dress up","vlog","make a model","go shopping","hide","inside","outside","take a photo","texting"];
@@ -131,7 +132,7 @@ function round(part,list,n){
  if(n>=list.length){if(part===1){show('mid');say('Yay! Part two!');}else finish();return}
  const i=list[n];const o=opts(i);let h=`<div class="bar">Part ${part} · Question ${n+1} of ${list.length} · ⭐ ${stars}</div>`;
  if(part===1){
-  h+=`<img class="pic" src="${IMG[i]}" alt=""><p class="qline">Listen and repeat: <b>Which picture shows this activity? ${W[i]}</b> <button class="spk" id="qrep" aria-label="Hear the question again">🔊</button></p><p>Pick the right words!</p>`+o.map(k=>`<div class="row"><button class="opt" data-k="${k}">${W[k]}</button><button class="spk" data-s="${k}" aria-label="Listen: ${W[k]}">🔊</button></div>`).join('');
+  h+=`<img class="pic" src="${IMG[i]}" alt=""><p class="qline">Listen and repeat: <b>What is this? Pick the right words!</b> <button class="spk" id="qrep" aria-label="Hear the question again">🔊</button></p>`+o.map(k=>`<div class="row"><button class="opt" data-k="${k}">${W[k]}</button><button class="spk" data-s="${k}" aria-label="Listen: ${W[k]}">🔊</button></div>`).join('');
  }else{
   h+=`<p>Listen: <button class="spk" id="rep" aria-label="Replay the activity">🔊</button></p><p style="font-size:22px">${W[i]}</p><div class="grid">`+o.map(k=>`<button class="pbtn" data-k="${k}"><img src="${IMG[k]}" alt=""></button>`).join('')+`</div>`;
  }
@@ -140,13 +141,13 @@ function round(part,list,n){
  const q=$('play');
  q.querySelectorAll('[data-s]').forEach(b=>b.onclick=e=>{e.stopPropagation();say(W[b.dataset.s])});
  if($('rep'))$('rep').onclick=()=>say(W[i]);
- if($('qrep'))$('qrep').onclick=e=>{e.stopPropagation();say('Which one is '+W[i]+'?')};
+ if($('qrep'))$('qrep').onclick=e=>{e.stopPropagation();say('What is this? Pick the right words!')};
  q.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
   if(locked)return;const k=+b.dataset.k;
   if(k===i){locked=true;b.classList.add('ok');q.querySelectorAll('.spk').forEach(s=>s.disabled=true);stars++;sGood();confetti();const p=praise[Math.random()*6|0];$('msg').textContent='⭐ '+p;say([W[i],p],()=>setTimeout(()=>round(part,list,n+1),350))}
   else{b.classList.add('no');sBad();$('msg').textContent='Try again, sweetie! 💗';say('Try again, sweetie!')}
  });
- if(part===2)say(W[i]);else say('Which one is '+W[i]+'?');
+ if(part===2)say(W[i]);else say('What is this? Pick the right words!');
 }
 let order=[];
 $('go').onclick=()=>{active=true;stars=0;order=shuffle([...Array(12).keys()]);round(1,order,0);startMusic();ac()};
