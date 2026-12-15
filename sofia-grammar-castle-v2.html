@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6a3fa0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Sofia's Grammar Castle</title>
+<meta name="build" content="sofia-castle-4-2026-12-15">
+<style>
+:root{
+  --purple:#6a3fa0;--purple-d:#4a2a74;--lav:#b79ce0;--lav-l:#efe6fb;
+  --gold:#c9a227;--gold-l:#f6e6b4;--ink:#3d2b52;--good:#2e9e63;--bad:#cf5379;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif;
+  font-size:18px;line-height:1.45;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 6%,#fff7fc 0 18%,transparent 42%),
+    radial-gradient(circle at 88% 10%,#f4eeff 0 16%,transparent 44%),
+    linear-gradient(170deg,#f8f0ff 0%,#ecdcff 42%,#fbd9ec 100%);
+  background-attachment:fixed;
+  min-height:100vh;min-height:100dvh;overflow-x:hidden;
+}
+.spark{position:fixed;font-size:18px;opacity:.5;animation:float 7s ease-in-out infinite;pointer-events:none;z-index:0}
+.spark.s1{left:6%;top:12%}.spark.s2{right:8%;top:20%;animation-delay:1.4s}
+.spark.s3{left:12%;bottom:18%;animation-delay:2.6s}.spark.s4{right:14%;bottom:26%;animation-delay:.7s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(12deg)}}
+.castle{position:fixed;left:0;right:0;bottom:0;width:100%;height:120px;z-index:0;pointer-events:none;opacity:.5}
+.wrap{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:58px 15px 110px}
+.screen{display:none;animation:fade .3s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:31px;line-height:1.15;text-align:center;color:var(--purple-d);margin:6px 0 4px;text-shadow:0 2px 0 #fff}
+h2{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0 0 8px;color:var(--purple-d)}
+.sub{text-align:center;margin:0 0 16px;color:#6c5585;font-size:16px}
+.crown{text-align:center;font-size:46px;line-height:1;animation:float 4s ease-in-out infinite}
+.card{background:#fffdfa;border:2px solid #e6d6f5;border-radius:22px;padding:18px;box-shadow:0 12px 28px rgba(106,63,160,.14)}
+label{display:block;font-size:15px;color:#6c5585;margin:0 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:13px 14px;border:2px solid #dcc9f2;border-radius:14px;background:#fff;color:var(--ink);outline:none}
+input[type=text]:focus{border-color:var(--lav)}
+.btn{display:block;width:100%;padding:16px;margin-top:14px;border:none;border-radius:16px;font:inherit;font-weight:700;font-size:19px;color:#fff;background:linear-gradient(180deg,#7d4fb8,#5f3596);box-shadow:0 6px 0 #46256f;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 4px 0 #46256f}
+.btn.ghost{background:#fff;color:var(--purple-d);border:2px solid #cbb2ec;box-shadow:0 4px 0 #e2d3f4;font-size:17px;padding:13px}
+.btn.ghost:active{box-shadow:0 2px 0 #e2d3f4}
+.hint{font-size:14px;color:#7a668f;text-align:center;margin:12px 0 0}
+.facts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.fact{background:#fff;border:1.5px solid #e2d3f4;border-radius:999px;padding:7px 13px;font-size:14px;color:#5d4478}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:#5d4478;margin:2px 4px 8px;font-weight:700}
+.bar{height:12px;background:#efe6fb;border:1.5px solid #ddcdf2;border-radius:999px;overflow:hidden;margin:0 0 14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a97fd6,#d8a7c8);transition:width .35s ease}
+.chip{display:inline-block;background:var(--lav-l);border:1.5px solid #d9c7f3;color:#5a3b80;border-radius:999px;padding:5px 12px;font-size:13px;margin:0 0 10px}
+.qtext{font-size:20px;line-height:1.5;margin:0 0 6px;color:#33244a}
+.gap{display:inline-block;min-width:62px;height:1em;border-bottom:2.5px solid var(--gold);vertical-align:baseline}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #dcc9f2;border-radius:16px;padding:13px 14px;font:inherit;font-size:18px;color:var(--ink);margin:10px 0 0;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.opt:active{transform:scale(.99)}
+.opt .k{flex:0 0 34px;height:34px;border-radius:50%;background:var(--lav-l);border:2px solid #cbb2ec;display:grid;place-items:center;font-weight:700;color:var(--purple-d);font-size:16px}
+.opt.right{background:#e9f8ef;border-color:#79c79a}
+.opt.right .k{background:#c3e9d3;border-color:#79c79a}
+.opt.wrong{background:#fdeef3;border-color:#e79bb2}
+.opt.wrong .k{background:#f8d3de;border-color:#e79bb2}
+.opt[disabled]{cursor:default}
+.fb{min-height:30px;margin:14px 0 0;font-size:18px;font-weight:700;text-align:center}
+.fb .sent{display:block;font-weight:400;font-size:16px;margin-top:4px;color:#4a3a5e}
+.fb.good{color:var(--good)}
+.fb.bad{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center}
+.listen{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:2px solid #d9c7f3;background:#fff;font-size:22px;cursor:pointer}
+.listen:active{transform:scale(.95)}
+.mute{position:fixed;top:10px;right:10px;z-index:5;width:46px;height:46px;border-radius:50%;border:2px solid #dcc9f2;background:#fffdfa;font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(106,63,160,.16)}
+.score{font-size:30px;text-align:center;font-family:Georgia,serif;color:var(--purple-d);margin:8px 0 2px}
+.stars{text-align:center;font-size:20px;color:var(--gold);margin-bottom:10px}
+.certwrap{margin-top:16px}
+.cert{background:linear-gradient(180deg,#fffdf6,#fdf4ff);border:7px double var(--gold);border-radius:18px;padding:20px 16px;text-align:center;position:relative}
+.cert .seal{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e6c55c);display:grid;place-items:center;font-size:28px;margin:0 auto 8px;border:3px solid #d9b64a;box-shadow:0 3px 10px rgba(201,162,39,.35)}
+.cert h3{font-family:Georgia,serif;font-style:italic;font-size:24px;margin:4px 0 6px;color:#8a6a12}
+.cert .who{font-family:Georgia,serif;font-size:26px;font-style:italic;color:var(--purple-d);margin:8px 0 4px;border-bottom:2px dotted #d9c7f3;display:inline-block;padding:0 14px 4px}
+.cert p{font-size:15px;color:#5d4478;margin:6px 0}
+.cert .teach{font-family:Georgia,serif;font-style:italic;font-size:19px;color:#8a6a12;margin-top:12px}
+details{margin-top:16px;background:#fffdfa;border:2px solid #e6d6f5;border-radius:16px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700;color:var(--purple-d);font-size:16px}
+.rev{margin:10px 0 0;padding:0;list-style:none;font-size:15px;color:#4a3a5e}
+.rev li{margin:0 0 10px;padding:0 0 10px;border-bottom:1px dashed #e2d3f4}
+.rev b{color:var(--good)}
+.foot{text-align:center;font-size:13px;color:#8a79a0;margin-top:18px}
+@media print{
+  body *{visibility:hidden}
+  .cert,.cert *{visibility:visible}
+  .cert{position:absolute;left:0;top:0;width:100%;border-color:#b8912f}
+  .noprint{display:none!important}
+}
+</style>
+</head>
+<body>
+<svg class="castle" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,120 L0,96 L16,96 L16,80 L28,80 L28,96 L50,96 L50,62 L58,62 L58,74 L66,74 L66,62 L74,62 L74,96 L108,96 L108,72 L118,50 L128,72 L128,96 L158,96 L158,68 L170,68 L170,40 L177,26 L184,40 L184,68 L196,68 L196,96 L238,96 L238,74 L248,74 L248,58 L260,58 L260,74 L270,74 L270,96 L318,96 L318,64 L330,64 L330,46 L342,46 L342,64 L354,64 L354,96 L400,96 L400,120 Z" fill="#b79ce0" opacity=".4"/>
+</svg>
+<span class="spark s1">&#10024;</span><span class="spark s2">&#10024;</span><span class="spark s3">&#127800;</span><span class="spark s4">&#10024;</span>
+<button class="mute" id="mute" type="button" aria-label="Sound">&#128266;</button>
+<div class="wrap">
+
+  <section id="cover" class="screen on">
+    <div class="crown">&#128081;</div>
+    <h1>Sofia's Grammar Castle</h1>
+    <p class="sub">50 questions, picked at random from your 90</p>
+    <div class="card">
+      <label for="name">Your name (for the certificate)</label>
+      <input id="name" type="text" placeholder="Type your name" autocomplete="off">
+      <button class="btn" id="start" type="button">Enter the castle &#10024;</button>
+      <p class="hint">Tap &#128266; any time to hear the question. Every game gives a new mix of 50.</p>
+    </div>
+    <div class="facts">
+      <span class="fact">9 grammar lessons</span>
+      <span class="fact">3 choices each</span>
+      <span class="fact">certificate at the end</span>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="topbar"><span id="qcount">Question 1 of 50</span><span id="score">&#11088; 0</span></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span class="chip" id="lesson">Grammar</span>
+        <button class="listen" id="listen" type="button" aria-label="Read the question">&#128266;</button>
+      </div>
+      <p class="qtext" id="qtext"></p>
+      <div id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <button class="btn ghost" id="next" type="button" style="display:none">Next question &#10142;</button>
+    </div>
+  </section>
+
+  <section id="end" class="screen">
+    <div class="crown">&#128081;</div>
+    <h1 id="endtitle">Brilliant work!</h1>
+    <p class="sub" id="endsub"></p>
+    <div class="score" id="endscore">0 / 50</div>
+    <div class="stars" id="endstars"></div>
+    <div class="certwrap">
+      <div class="cert" id="cert">
+        <div class="seal">&#128081;</div>
+        <h3>Certificate of Achievement</h3>
+        <p>This certificate is proudly given to</p>
+        <div class="who" id="certname">Star Student</div>
+        <p id="certline">for completing Sofia's Grammar Castle</p>
+        <p id="certdate"></p>
+        <div class="teach">Mrs. Ghada Elsayed</div>
+      </div>
+    </div>
+    <details id="revbox" class="noprint">
+      <summary>See the questions to practise again</summary>
+      <ul class="rev" id="rev"></ul>
+    </details>
+    <div class="noprint">
+      <button class="btn" id="again" type="button">Play again with a new 50 &#10024;</button>
+      <button class="btn ghost" id="print" type="button">Print the certificate &#128424;</button>
+    </div>
+    <p class="foot">Sofia's Grammar Castle &middot; 90 questions from 9 lessons</p>
+  </section>
+
+</div>
+<script>
+var DATA = [{"l":"must / mustn't / should","q":"You ___ wear a helmet when you ride a bike. It is the law.","o":["should","must","mustn't"],"c":1},{"l":"must / mustn't / should","q":"We ___ waste water. Our planet needs every drop.","o":["must","mustn't","should"],"c":1},{"l":"must / mustn't / should","q":"You look tired. You ___ go to bed early tonight.","o":["mustn't","should","can"],"c":1},{"l":"must / mustn't / should","q":"Students ___ be late for the exam.","o":["must","should","mustn't"],"c":2},{"l":"must / mustn't / should","q":"It is raining outside. You ___ take an umbrella with you.","o":["can't","mustn't","should"],"c":2},{"l":"must / mustn't / should","q":"Farmers ___ protect their plants from insects.","o":["mustn't","must","shouldn't"],"c":1},{"l":"must / mustn't / should","q":"You ___ eat too much sugar. It is bad for your teeth.","o":["shouldn't","must","should"],"c":0},{"l":"must / mustn't / should","q":"We ___ keep the museum clean. It is a rule in our school.","o":["mustn't","should","must"],"c":2},{"l":"must / mustn't / should","q":"\"You ___ forget your homework again,\" the teacher said.","o":["mustn't","should","must"],"c":0},{"l":"must / mustn't / should","q":"A good friend ___ always listen to you.","o":["can't","should","mustn't"],"c":1},{"l":"can / be able to","q":"My sister ___ swim very well when she was five.","o":["could","is able to","can"],"c":0},{"l":"can / be able to","q":"The plant ___ grow tall if we water it every day.","o":["can","must","should"],"c":0},{"l":"can / be able to","q":"Last year, I wasn't ___ to reach the top of the tree.","o":["able","could","can"],"c":0},{"l":"can / be able to","q":"___ you able to finish the project yesterday?","o":["Can","Were","Are"],"c":1},{"l":"can / be able to","q":"Birds ___ fly, but penguins can't.","o":["should","can","must"],"c":1},{"l":"can / be able to","q":"She is able to speak three languages. She ___ speak three languages.","o":["can","must","should"],"c":0},{"l":"can / be able to","q":"I ___ not able to come to school yesterday because I was ill.","o":["can","was","am"],"c":1},{"l":"can / be able to","q":"Camels ___ live for many days without water.","o":["should","can","must"],"c":1},{"l":"can / be able to","q":"Next year, my brother will ___ able to drive a car.","o":["can","be","is"],"c":1},{"l":"can / be able to","q":"___ you help me carry these flowers, please?","o":["Can","Must","Should"],"c":0},{"l":"Present simple (third person s / doesn't)","q":"My father ___ to work by bus every day.","o":["going","go","goes"],"c":2},{"l":"Present simple (third person s / doesn't)","q":"Salma ___ like fast food.","o":["doesn't","isn't","don't"],"c":0},{"l":"Present simple (third person s / doesn't)","q":"The sun ___ in the east.","o":["rise","rises","is rising"],"c":1},{"l":"Present simple (third person s / doesn't)","q":"We ___ our plants every morning.","o":["waters","watering","water"],"c":2},{"l":"Present simple (third person s / doesn't)","q":"___ your mother work in a hospital?","o":["Does","Is","Do"],"c":0},{"l":"Present simple (third person s / doesn't)","q":"Ahmed and Omar ___ football after school.","o":["is playing","plays","play"],"c":2},{"l":"Present simple (third person s / doesn't)","q":"The museum ___ at nine o'clock every day.","o":["opening","open","opens"],"c":2},{"l":"Present simple (third person s / doesn't)","q":"I ___ understand this question. Can you help me?","o":["don't","doesn't","am not"],"c":0},{"l":"Present simple (third person s / doesn't)","q":"Nour ___ her teeth twice a day.","o":["brushing","brush","brushes"],"c":2},{"l":"Present simple (third person s / doesn't)","q":"Farmers ___ olives in autumn.","o":["collects","collect","is collecting"],"c":1},{"l":"Present continuous (incl. Are you feeding…?)","q":"Look! The cat ___ under the table.","o":["is sleeping","sleep","sleeps"],"c":0},{"l":"Present continuous (incl. Are you feeding…?)","q":"___ you feeding the birds now?","o":["Are","Is","Do"],"c":0},{"l":"Present continuous (incl. Are you feeding…?)","q":"My friends ___ playing in the garden at the moment.","o":["is","are","am"],"c":1},{"l":"Present continuous (incl. Are you feeding…?)","q":"I ___ writing a letter to my grandmother now.","o":["is","are","am"],"c":2},{"l":"Present continuous (incl. Are you feeding…?)","q":"Listen! Someone ___ at the door.","o":["knock","knocks","is knocking"],"c":2},{"l":"Present continuous (incl. Are you feeding…?)","q":"Why ___ she crying? Is she sad?","o":["is","are","does"],"c":0},{"l":"Present continuous (incl. Are you feeding…?)","q":"They ___ not listening to the teacher right now.","o":["do","is","are"],"c":2},{"l":"Present continuous (incl. Are you feeding…?)","q":"The gardener ___ the flowers at the moment.","o":["water","waters","is watering"],"c":2},{"l":"Present continuous (incl. Are you feeding…?)","q":"___ it raining outside now?","o":["Is","Are","Does"],"c":0},{"l":"Present continuous (incl. Are you feeding…?)","q":"We ___ building a new school this month.","o":["are","is","am"],"c":0},{"l":"Past simple (regular and irregular)","q":"We ___ to the museum yesterday.","o":["gone","go","went"],"c":2},{"l":"Past simple (regular and irregular)","q":"She ___ her homework two hours ago.","o":["finishes","finish","finished"],"c":2},{"l":"Past simple (regular and irregular)","q":"The ancient Egyptians ___ the pyramids thousands of years ago.","o":["build","built","builds"],"c":1},{"l":"Past simple (regular and irregular)","q":"I ___ a beautiful flower in the garden last week.","o":["seen","see","saw"],"c":2},{"l":"Past simple (regular and irregular)","q":"My mother ___ dinner for us last night.","o":["cooks","cook","cooked"],"c":2},{"l":"Past simple (regular and irregular)","q":"They ___ at home all day yesterday.","o":["stayed","stays","stay"],"c":0},{"l":"Past simple (regular and irregular)","q":"He ___ his leg when he fell off the bike.","o":["breaks","break","broke"],"c":2},{"l":"Past simple (regular and irregular)","q":"We ___ a lot of photos on our trip to Alexandria.","o":["take","took","takes"],"c":1},{"l":"Past simple (regular and irregular)","q":"The plant ___ very quickly last spring.","o":["grows","grow","grew"],"c":2},{"l":"Past simple (regular and irregular)","q":"Last Friday, I ___ my friend at the library.","o":["met","meets","meet"],"c":0},{"l":"Past tense questions: Did / Was / Were","q":"___ you see the new exhibition yesterday?","o":["Do","Did","Was"],"c":1},{"l":"Past tense questions: Did / Was / Were","q":"___ she at school last Monday?","o":["Was","Were","Did"],"c":0},{"l":"Past tense questions: Did / Was / Were","q":"___ they visit the pyramids last summer?","o":["Were","Did","Was"],"c":1},{"l":"Past tense questions: Did / Was / Were","q":"Where ___ you go on your holiday?","o":["was","were","did"],"c":2},{"l":"Past tense questions: Did / Was / Were","q":"___ he happy with his exam result?","o":["Did","Was","Were"],"c":1},{"l":"Past tense questions: Did / Was / Were","q":"___ your parents at home last night?","o":["Were","Did","Was"],"c":0},{"l":"Past tense questions: Did / Was / Were","q":"What time ___ the film start?","o":["were","did","was"],"c":1},{"l":"Past tense questions: Did / Was / Were","q":"___ you tired after the long walk?","o":["Was","Did","Were"],"c":2},{"l":"Past tense questions: Did / Was / Were","q":"Why ___ she cry yesterday?","o":["did","was","were"],"c":0},{"l":"Past tense questions: Did / Was / Were","q":"___ Omar and Ali play tennis last Friday?","o":["Were","Did","Was"],"c":1},{"l":"The verb after a modal stays bare","q":"She must ___ her homework today.","o":["does","do","doing"],"c":1},{"l":"The verb after a modal stays bare","q":"You should ___ more water in summer.","o":["drink","drinking","drinks"],"c":0},{"l":"The verb after a modal stays bare","q":"We can ___ the bus to school.","o":["take","taking","takes"],"c":0},{"l":"The verb after a modal stays bare","q":"He mustn't ___ late for the exam.","o":["arrives","arrive","arriving"],"c":1},{"l":"The verb after a modal stays bare","q":"They should ___ the plants every day.","o":["water","watering","waters"],"c":0},{"l":"The verb after a modal stays bare","q":"My sister can ___ very fast.","o":["runs","run","running"],"c":1},{"l":"The verb after a modal stays bare","q":"You must ___ your hands before you eat.","o":["washes","wash","washing"],"c":1},{"l":"The verb after a modal stays bare","q":"The students should ___ to the teacher carefully.","o":["listens","listen","listening"],"c":1},{"l":"The verb after a modal stays bare","q":"We mustn't ___ rubbish in the street.","o":["throw","throwing","throws"],"c":0},{"l":"The verb after a modal stays bare","q":"I can ___ three languages.","o":["speaks","speak","speaking"],"c":1},{"l":"to + infinitive (after able, and for purpose)","q":"She was able to ___ the heavy box.","o":["carrying","carries","carry"],"c":2},{"l":"to + infinitive (after able, and for purpose)","q":"I went to the market ___ some fruit.","o":["buy","to buy","buying"],"c":1},{"l":"to + infinitive (after able, and for purpose)","q":"We must try ___ the environment.","o":["protecting","protect","to protect"],"c":2},{"l":"to + infinitive (after able, and for purpose)","q":"He is able ___ swim across the pool.","o":["to","for","of"],"c":0},{"l":"to + infinitive (after able, and for purpose)","q":"They came to school ___ their teacher.","o":["seeing","see","to see"],"c":2},{"l":"to + infinitive (after able, and for purpose)","q":"She saved her money ___ a new book.","o":["buying","buy","to buy"],"c":2},{"l":"to + infinitive (after able, and for purpose)","q":"I hope ___ you again soon.","o":["to see","seeing","see"],"c":0},{"l":"to + infinitive (after able, and for purpose)","q":"We were able to ___ the mountain last year.","o":["climbs","climb","climbing"],"c":1},{"l":"to + infinitive (after able, and for purpose)","q":"He turned off the lights ___ electricity.","o":["saving","save","to save"],"c":2},{"l":"to + infinitive (after able, and for purpose)","q":"It is important ___ water every day.","o":["drinking","drink","to drink"],"c":2},{"l":"Position of the adverb of frequency (always / never)","q":"She ___ late for school.","o":["always is","is late always","is always"],"c":2},{"l":"Position of the adverb of frequency (always / never)","q":"I ___ coffee in the morning.","o":["drink never","never drinking","never drink"],"c":2},{"l":"Position of the adverb of frequency (always / never)","q":"They ___ to the museum on Fridays.","o":["usually go","go usually","usually going"],"c":0},{"l":"Position of the adverb of frequency (always / never)","q":"He ___ his homework before dinner.","o":["always does","does always","always do"],"c":0},{"l":"Position of the adverb of frequency (always / never)","q":"We ___ football in the rain.","o":["sometimes playing","sometimes play","play sometimes"],"c":1},{"l":"Position of the adverb of frequency (always / never)","q":"My mother ___ tired after work.","o":["often is","is tired often","is often"],"c":2},{"l":"Position of the adverb of frequency (always / never)","q":"She ___ eats fast food.","o":["never eat","never","eats never"],"c":1},{"l":"Position of the adverb of frequency (always / never)","q":"The bus ___ at seven o'clock.","o":["arrives usually","usually arrive","usually arrives"],"c":2},{"l":"Position of the adverb of frequency (always / never)","q":"I ___ forget to water the plants.","o":["never","don't never","never don't"],"c":0},{"l":"Position of the adverb of frequency (always / never)","q":"Our teacher ___ us a story at the end of the lesson.","o":["often tells","tells often","often tell"],"c":0}];
+var TOTAL = 50;
+var deck = [], idx = 0, score = 0, locked = false, timer = null, soundOn = true, wrongs = [];
+var SHORT = {
+  "must / mustn't / should": "must / mustn't / should",
+  "can / be able to": "can / be able to",
+  "Present simple (third person s / doesn't)": "Present simple",
+  "Present continuous (incl. Are you feeding\u2026?)": "Present continuous",
+  "Past simple (regular and irregular)": "Past simple",
+  "Past tense questions: Did / Was / Were": "Past tense questions",
+  "The verb after a modal stays bare": "Verb after a modal",
+  "to + infinitive (after able, and for purpose)": "to + infinitive",
+  "Position of the adverb of frequency (always / never)": "Adverbs of frequency"
+};
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ for(var j=a.length-1;j>0;j--){ var k=Math.floor(Math.random()*(j+1)); var t=a[j]; a[j]=a[k]; a[k]=t; } return a; }
+function buildDeck(){
+  var pool = shuffle(DATA.slice());
+  var picked = pool.slice(0, Math.min(TOTAL, pool.length));
+  return picked.map(function(q){
+    var order = shuffle([0,1,2]);
+    var opts = order.map(function(k){ return q.o[k]; });
+    return { l:q.l, q:q.q, o:opts, c:order.indexOf(q.c), ct:q.o[q.c] };
+  });
+}
+
+/* ---------- sound ---------- */
+var AC = null;
+function ac(){
+  try{
+    if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); }
+    if(AC && AC.state === 'suspended') AC.resume();
+  }catch(e){}
+  return AC;
+}
+function tone(freq, start, dur, type, vol){
+  if(!soundOn) return;
+  var c = ac(); if(!c) return;
+  try{
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    var t0 = c.currentTime + start;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol || 0.14, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }catch(e){}
+}
+function sGood(){ tone(784,0,0.26,'sine',0.13); tone(988,0.09,0.26,'sine',0.12); tone(1319,0.18,0.34,'sine',0.11); }
+function sSoft(){ tone(392,0,0.3,'sine',0.09); tone(311,0.13,0.38,'sine',0.075); }
+function sTap(){ tone(660,0,0.07,'triangle',0.05); }
+
+/* ---------- voice ---------- */
+var voice = null;
+var V_GOOD = /enhanced|premium|natural|neural/i;
+var V_NAME = /samantha|google us english|aria|jenny|zira|allison|ava|serena|karen|moira|tessa|nicky|siri|sonia|libby|emily|oliver/i;
+var V_BAD  = /compact|eloquence|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|organ|trinoids|whisper|zarvox|jester|superstar|grandma|grandpa|rocko|shelley|sandy|flo|eddy|reed|junior|ralph|fred|kathy|wobble/i;
+function voiceScore(v){
+  var n = ((v.name || '') + ' ' + (v.voiceURI || ''));
+  var s = 0;
+  if(/^en[-_]us/i.test(v.lang || '')) s += 6;
+  else if(/^en/i.test(v.lang || '')) s += 3;
+  if(V_GOOD.test(n)) s += 12;
+  if(V_NAME.test(n)) s += 8;
+  if(V_BAD.test(n)) s -= 30;
+  if(v.localService === false) s += 2;
+  return s;
+}
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  var vs = (speechSynthesis.getVoices() || []).filter(function(v){ return /^en/i.test(v.lang || ''); });
+  if(!vs.length) return;
+  vs.sort(function(a,b){ return voiceScore(b) - voiceScore(a); });
+  voice = vs[0];
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  if(speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = pickVoice;
+  setTimeout(pickVoice, 700);
+  setTimeout(pickVoice, 2000);
+}
+/* ---------- speech: one line at a time, never doubled ---------- */
+var speechGen = 0, speechQueue = [], speechTimer = null, speechWatch = null, lastSig = '', lastSigAt = 0;
+function cleanSpeech(t){
+  return String(t == null ? '' : t)
+    .replace(/\bblank\b/gi, ' ')          /* this word is never spoken, whatever the text says */
+    .replace(/\s*_{2,}\s*/g, ' \u2026 ')  /* a gap in the sentence is a short pause, not a word */
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function stopSpeak(){
+  speechGen++;
+  speechQueue = [];
+  clearTimeout(speechTimer); clearTimeout(speechWatch);
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+function speak(lines){
+  if(!soundOn || !('speechSynthesis' in window)) return;
+  var texts = [];
+  (lines || []).forEach(function(l){ var t = cleanSpeech(l); if(t) texts.push(t); });
+  if(!texts.length) return;
+  var sig = texts.join(' | '), now = Date.now();
+  if(sig === lastSig && (now - lastSigAt) < 1200) return;  /* the same line fired twice: speak it once */
+  lastSig = sig; lastSigAt = now;
+  stopSpeak();                                             /* nothing from the last line may still be playing */
+  var gen = speechGen;
+  speechQueue = texts;
+  speechTimer = setTimeout(function(){ nextLine(gen); }, 140);  /* a beat after cancel(), so voices never overlap */
+}
+function nextLine(gen){
+  if(gen !== speechGen) return;
+  clearTimeout(speechWatch);
+  var text = speechQueue.shift();
+  if(!text) return;
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = (voice && voice.lang) || 'en-US';
+  if(voice) u.voice = voice;
+  u.rate = 0.84; u.pitch = 0.96; u.volume = 1;
+  var moved = false;
+  function advance(){ if(moved) return; moved = true; clearTimeout(speechWatch); if(gen === speechGen) nextLine(gen); }
+  u.onend = advance;
+  u.onerror = advance;
+  var startedAt = Date.now(), hardStop = Math.max(6000, text.length * 200);
+  (function watch(){
+    speechWatch = setTimeout(function(){
+      if(moved || gen !== speechGen) return;
+      var el = Date.now() - startedAt, busy = true;
+      try{ busy = speechSynthesis.speaking || speechSynthesis.pending; }catch(e){ busy = false; }
+      if(!busy && el > 1200){ advance(); return; }                  /* it finished without telling us */
+      if(el > hardStop){ try{ speechSynthesis.cancel(); }catch(e){} advance(); return; }  /* stuck: stop it, then move on */
+      watch();
+    }, 600);
+  })();
+  try{ speechSynthesis.speak(u); }catch(e){ advance(); }
+}
+
+/* ---------- game flow ---------- */
+function startGame(){
+  stopSpeak();
+  deck = buildDeck(); idx = 0; score = 0; wrongs = [];
+  $('cover').classList.remove('on'); $('end').classList.remove('on');
+  $('game').classList.add('on'); $('game').classList.add('fadein');
+  render();
+}
+function render(){
+  locked = false;
+  clearTimeout(timer);
+  var q = deck[idx];
+  $('qcount').textContent = 'Question ' + (idx+1) + ' of ' + deck.length;
+  $('score').innerHTML = '&#11088; ' + score;
+  $('fill').style.width = ((idx) / deck.length * 100) + '%';
+  $('lesson').textContent = SHORT[q.l] || q.l;
+  $('qtext').innerHTML = esc(q.q).replace(/_{2,}/g, '<span class="gap"></span>');
+  $('fb').textContent = ''; $('fb').className = 'fb';
+  $('next').style.display = 'none';
+  var box = $('opts'); box.innerHTML = '';
+  var keys = ['A','B','C'];
+  q.o.forEach(function(text, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt';
+    b.innerHTML = '<span class="k">' + keys[i] + '</span><span>' + esc(text) + '</span>';
+    b.addEventListener('click', function(){ choose(i, b); });
+    box.appendChild(b);
+  });
+  speak([spoken(q.q)].concat(q.o));
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* the blank is never read out: it becomes a short pause, so the word is not spoken */
+function spoken(t){
+  return String(t).replace(/\s*_{2,}\s*/g, ' \u2026 ').replace(/\s+/g, ' ').trim();
+}
+
+function choose(i, btn){
+  if(locked) return;
+  locked = true;
+  var q = deck[idx];
+  var buttons = $('opts').querySelectorAll('.opt');
+  for(var k=0;k<buttons.length;k++) buttons[k].disabled = true;
+  var done = q.q.replace(/_{2,}/g, q.ct);
+  if(i === q.c){
+    score++;
+    btn.classList.add('right');
+    $('fb').className = 'fb good';
+    $('fb').innerHTML = '<b>' + pickPraise() + '</b><span class="sent">' + esc(done) + '</span>';
+    sGood();
+    speak([pickPraise(true), done]);
+  }else{
+    btn.classList.add('wrong');
+    buttons[q.c].classList.add('right');
+    $('fb').className = 'fb bad';
+    $('fb').innerHTML = '<b>The answer is: ' + esc(q.ct) + '</b><span class="sent">' + esc(done) + '</span>';
+    wrongs.push({ q: q.q, a: q.ct, l: q.l });
+    sSoft();
+    speak(['The answer is', done]);
+  }
+  $('score').innerHTML = '&#11088; ' + score;
+  $('fill').style.width = ((idx+1) / deck.length * 100) + '%';
+  $('next').style.display = 'block';
+  $('next').textContent = (idx === deck.length-1) ? 'See my certificate \u2794' : 'Next question \u2794';
+  timer = setTimeout(nextQ, i === q.c ? 2600 : 4200);
+}
+var praises = ['Wonderful!','Excellent!','You are amazing!','Well done!','Perfect!','Brilliant!'];
+var lastPraise = '';
+function pickPraise(){
+  var p = praises[Math.floor(Math.random()*praises.length)];
+  if(p === lastPraise) p = praises[(praises.indexOf(p)+1) % praises.length];
+  lastPraise = p; return p;
+}
+function nextQ(){
+  clearTimeout(timer);
+  if(!locked) return;
+  if(idx >= deck.length-1){ finish(); return; }
+  idx++; render();
+}
+function finish(){
+  stopSpeak();
+  $('game').classList.remove('on'); $('end').classList.add('on'); $('end').classList.add('fadein');
+  var pct = Math.round(score / deck.length * 100);
+  var title, sub;
+  if(pct >= 90){ title = 'Royal Grammar Champion!'; sub = 'The whole castle is cheering for you.'; }
+  else if(pct >= 75){ title = 'Brilliant work!'; sub = 'You know these rules very well.'; }
+  else if(pct >= 60){ title = 'Well done!'; sub = 'A little more practice and you will shine.'; }
+  else { title = 'Good try!'; sub = 'Look at the answers below, then play again.'; }
+  $('endtitle').textContent = title;
+  $('endsub').textContent = sub;
+  $('endscore').textContent = score + ' / ' + deck.length;
+  var stars = Math.max(1, Math.round(score / deck.length * 5));
+  $('endstars').textContent = new Array(stars+1).join('\u2b50');
+  var nm = ($('name').value || '').trim();
+  $('certname').textContent = nm || 'Star Student';
+  $('certline').textContent = 'for scoring ' + score + ' out of ' + deck.length + " in Sofia's Grammar Castle";
+  $('certdate').textContent = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  var rev = $('rev'); rev.innerHTML = '';
+  if(wrongs.length){
+    $('revbox').style.display = 'block';
+    wrongs.forEach(function(w){
+      var li = document.createElement('li');
+      li.innerHTML = '<div>' + esc(w.q.replace(/_{2,}/g,'____')) + '</div><div><b>' + esc(w.a) + '</b></div>';
+      rev.appendChild(li);
+    });
+  }else{
+    $('revbox').style.display = 'none';
+  }
+  sGood();
+  speak([title.replace('!',''), 'You scored ' + score + ' out of ' + deck.length]);
+  window.scrollTo(0,0);
+}
+
+$('start').addEventListener('click', function(){ ac(); sTap(); startGame(); });
+$('name').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); ac(); startGame(); } });
+$('next').addEventListener('click', function(){ sTap(); nextQ(); });
+$('listen').addEventListener('click', function(){
+  var q = deck[idx]; if(!q) return;
+  speak([spoken(q.q)].concat(q.o));
+});
+$('again').addEventListener('click', function(){ ac(); sTap(); startGame(); });
+$('print').addEventListener('click', function(){ window.print(); });
+$('mute').addEventListener('click', function(){
+  soundOn = !soundOn;
+  $('mute').innerHTML = soundOn ? '&#128266;' : '&#128263;';
+  if(!soundOn) stopSpeak(); else sTap();
+});
+document.addEventListener('visibilitychange', function(){ if(document.hidden) stopSpeak(); });
+window.addEventListener('pagehide', stopSpeak);
+window.GAME = { get deck(){ return deck; }, get idx(){ return idx; }, get score(){ return score; }, DATA: DATA };
+</script>
+</body>
+</html>
