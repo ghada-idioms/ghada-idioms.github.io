@@ -218,27 +218,38 @@ function sTap(){ tone(660,0,0.07,'triangle',0.05); }
 
 /* ---------- voice ---------- */
 var voice = null;
+var V_GOOD = /enhanced|premium|natural|neural/i;
+var V_NAME = /samantha|google us english|aria|jenny|zira|allison|ava|serena|karen|moira|tessa|nicky|siri|sonia|libby|emily|oliver/i;
+var V_BAD  = /compact|eloquence|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|organ|trinoids|whisper|zarvox|jester|superstar|grandma|grandpa|rocko|shelley|sandy|flo|eddy|reed|junior|ralph|fred|kathy|wobble/i;
+function voiceScore(v){
+  var n = ((v.name || '') + ' ' + (v.voiceURI || ''));
+  var s = 0;
+  if(/^en[-_]us/i.test(v.lang || '')) s += 6;
+  else if(/^en/i.test(v.lang || '')) s += 3;
+  if(V_GOOD.test(n)) s += 12;
+  if(V_NAME.test(n)) s += 8;
+  if(V_BAD.test(n)) s -= 30;
+  if(v.localService === false) s += 2;
+  return s;
+}
 function pickVoice(){
   if(!('speechSynthesis' in window)) return;
-  var vs = speechSynthesis.getVoices() || [];
+  var vs = (speechSynthesis.getVoices() || []).filter(function(v){ return /^en/i.test(v.lang || ''); });
   if(!vs.length) return;
-  var pref = ['Samantha','Google US English','Karen','Moira','Microsoft Zira','Serena','Google UK English Female','Ava','Allison'];
-  for(var i=0;i<pref.length;i++){
-    var hit = vs.filter(function(v){ return v.name && v.name.indexOf(pref[i]) >= 0; })[0];
-    if(hit){ voice = hit; return; }
-  }
-  voice = vs.filter(function(v){ return /^en/i.test(v.lang || ''); })[0] || vs[0];
+  vs.sort(function(a,b){ return voiceScore(b) - voiceScore(a); });
+  voice = vs[0];
 }
 if('speechSynthesis' in window){
   pickVoice();
   if(speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = pickVoice;
   setTimeout(pickVoice, 700);
+  setTimeout(pickVoice, 2000);
 }
 function utter(text, rate, pitch){
   var u = new SpeechSynthesisUtterance(text);
   u.lang = (voice && voice.lang) || 'en-US';
   if(voice) u.voice = voice;
-  u.rate = rate || 0.92; u.pitch = pitch || 1.06; u.volume = 1;
+  u.rate = rate || 0.84; u.pitch = pitch || 0.96; u.volume = 1;
   speechSynthesis.speak(u);
 }
 function speak(lines){
@@ -278,9 +289,13 @@ function render(){
     b.addEventListener('click', function(){ choose(i, b); });
     box.appendChild(b);
   });
-  speak([q.q.replace(/_{2,}/g, 'blank')].concat(q.o));
+  speak([spoken(q.q)].concat(q.o));
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* the blank is never read out: it becomes a short pause, so the word is not spoken */
+function spoken(t){
+  return String(t).replace(/\s*_{2,}\s*/g, ' \u2026 ').replace(/\s+/g, ' ').trim();
+}
 
 function choose(i, btn){
   if(locked) return;
@@ -363,7 +378,7 @@ $('name').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.prev
 $('next').addEventListener('click', function(){ sTap(); nextQ(); });
 $('listen').addEventListener('click', function(){
   var q = deck[idx]; if(!q) return;
-  speak([q.q.replace(/_{2,}/g,'blank')].concat(q.o));
+  speak([spoken(q.q)].concat(q.o));
 });
 $('again').addEventListener('click', function(){ ac(); sTap(); startGame(); });
 $('print').addEventListener('click', function(){ window.print(); });
