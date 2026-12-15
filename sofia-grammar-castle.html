@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#6a3fa0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Sofia's Grammar Castle</title>
+<meta name="build" content="sofia-castle-3-2026-12-15">
 <style>
 :root{
   --purple:#6a3fa0;--purple-d:#4a2a74;--lav:#b79ce0;--lav-l:#efe6fb;
@@ -52,7 +53,7 @@ input[type=text]:focus{border-color:var(--lav)}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a97fd6,#d8a7c8);transition:width .35s ease}
 .chip{display:inline-block;background:var(--lav-l);border:1.5px solid #d9c7f3;color:#5a3b80;border-radius:999px;padding:5px 12px;font-size:13px;margin:0 0 10px}
 .qtext{font-size:20px;line-height:1.5;margin:0 0 6px;color:#33244a}
-.blank{display:inline-block;min-width:62px;height:1em;border-bottom:2.5px solid var(--gold);vertical-align:baseline}
+.gap{display:inline-block;min-width:62px;height:1em;border-bottom:2.5px solid var(--gold);vertical-align:baseline}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #dcc9f2;border-radius:16px;padding:13px 14px;font:inherit;font-size:18px;color:var(--ink);margin:10px 0 0;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
 .opt:active{transform:scale(.99)}
 .opt .k{flex:0 0 34px;height:34px;border-radius:50%;background:var(--lav-l);border:2px solid #cbb2ec;display:grid;place-items:center;font-weight:700;color:var(--purple-d);font-size:16px}
@@ -245,21 +246,59 @@ if('speechSynthesis' in window){
   setTimeout(pickVoice, 700);
   setTimeout(pickVoice, 2000);
 }
-function utter(text, rate, pitch){
-  var u = new SpeechSynthesisUtterance(text);
-  u.lang = (voice && voice.lang) || 'en-US';
-  if(voice) u.voice = voice;
-  u.rate = rate || 0.84; u.pitch = pitch || 0.96; u.volume = 1;
-  speechSynthesis.speak(u);
+/* ---------- speech: one line at a time, never doubled ---------- */
+var speechGen = 0, speechQueue = [], speechTimer = null, speechWatch = null, lastSig = '', lastSigAt = 0;
+function cleanSpeech(t){
+  return String(t == null ? '' : t)
+    .replace(/\bblank\b/gi, ' ')          /* this word is never spoken, whatever the text says */
+    .replace(/\s*_{2,}\s*/g, ' \u2026 ')  /* a gap in the sentence is a short pause, not a word */
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function stopSpeak(){
+  speechGen++;
+  speechQueue = [];
+  clearTimeout(speechTimer); clearTimeout(speechWatch);
+  try{ speechSynthesis.cancel(); }catch(e){}
 }
 function speak(lines){
   if(!soundOn || !('speechSynthesis' in window)) return;
-  try{
-    speechSynthesis.cancel();
-    for(var i=0;i<lines.length;i++) if(lines[i]) utter(lines[i]);
-  }catch(e){}
+  var texts = [];
+  (lines || []).forEach(function(l){ var t = cleanSpeech(l); if(t) texts.push(t); });
+  if(!texts.length) return;
+  var sig = texts.join(' | '), now = Date.now();
+  if(sig === lastSig && (now - lastSigAt) < 1200) return;  /* the same line fired twice: speak it once */
+  lastSig = sig; lastSigAt = now;
+  stopSpeak();                                             /* nothing from the last line may still be playing */
+  var gen = speechGen;
+  speechQueue = texts;
+  speechTimer = setTimeout(function(){ nextLine(gen); }, 140);  /* a beat after cancel(), so voices never overlap */
 }
-function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function nextLine(gen){
+  if(gen !== speechGen) return;
+  clearTimeout(speechWatch);
+  var text = speechQueue.shift();
+  if(!text) return;
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = (voice && voice.lang) || 'en-US';
+  if(voice) u.voice = voice;
+  u.rate = 0.84; u.pitch = 0.96; u.volume = 1;
+  var moved = false;
+  function advance(){ if(moved) return; moved = true; clearTimeout(speechWatch); if(gen === speechGen) nextLine(gen); }
+  u.onend = advance;
+  u.onerror = advance;
+  var startedAt = Date.now(), hardStop = Math.max(20000, text.length * 260);
+  (function watch(){
+    speechWatch = setTimeout(function(){
+      if(moved || gen !== speechGen) return;
+      var busy = false;
+      try{ busy = speechSynthesis.speaking || speechSynthesis.pending; }catch(e){}
+      if(busy && (Date.now() - startedAt) < hardStop){ watch(); return; }
+      advance();
+    }, 500);
+  })();
+  try{ speechSynthesis.speak(u); }catch(e){ advance(); }
+}
 
 /* ---------- game flow ---------- */
 function startGame(){
@@ -277,7 +316,7 @@ function render(){
   $('score').innerHTML = '&#11088; ' + score;
   $('fill').style.width = ((idx) / deck.length * 100) + '%';
   $('lesson').textContent = SHORT[q.l] || q.l;
-  $('qtext').innerHTML = esc(q.q).replace(/_{2,}/g, '<span class="blank"></span>');
+  $('qtext').innerHTML = esc(q.q).replace(/_{2,}/g, '<span class="gap"></span>');
   $('fb').textContent = ''; $('fb').className = 'fb';
   $('next').style.display = 'none';
   var box = $('opts'); box.innerHTML = '';
@@ -387,6 +426,8 @@ $('mute').addEventListener('click', function(){
   $('mute').innerHTML = soundOn ? '&#128266;' : '&#128263;';
   if(!soundOn) stopSpeak(); else sTap();
 });
+document.addEventListener('visibilitychange', function(){ if(document.hidden) stopSpeak(); });
+window.addEventListener('pagehide', stopSpeak);
 window.GAME = { get deck(){ return deck; }, get idx(){ return idx; }, get score(){ return score; }, DATA: DATA };
 </script>
 </body>
