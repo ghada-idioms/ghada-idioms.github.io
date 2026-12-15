@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#6a3fa0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Sofia's Grammar Castle</title>
-<meta name="build" content="sofia-castle-3-2026-12-15">
+<meta name="build" content="sofia-castle-4-2026-12-15">
 <style>
 :root{
   --purple:#6a3fa0;--purple-d:#4a2a74;--lav:#b79ce0;--lav-l:#efe6fb;
@@ -287,15 +287,16 @@ function nextLine(gen){
   function advance(){ if(moved) return; moved = true; clearTimeout(speechWatch); if(gen === speechGen) nextLine(gen); }
   u.onend = advance;
   u.onerror = advance;
-  var startedAt = Date.now(), hardStop = Math.max(20000, text.length * 260);
+  var startedAt = Date.now(), hardStop = Math.max(6000, text.length * 200);
   (function watch(){
     speechWatch = setTimeout(function(){
       if(moved || gen !== speechGen) return;
-      var busy = false;
-      try{ busy = speechSynthesis.speaking || speechSynthesis.pending; }catch(e){}
-      if(busy && (Date.now() - startedAt) < hardStop){ watch(); return; }
-      advance();
-    }, 500);
+      var el = Date.now() - startedAt, busy = true;
+      try{ busy = speechSynthesis.speaking || speechSynthesis.pending; }catch(e){ busy = false; }
+      if(!busy && el > 1200){ advance(); return; }                  /* it finished without telling us */
+      if(el > hardStop){ try{ speechSynthesis.cancel(); }catch(e){} advance(); return; }  /* stuck: stop it, then move on */
+      watch();
+    }, 600);
   })();
   try{ speechSynthesis.speak(u); }catch(e){ advance(); }
 }
