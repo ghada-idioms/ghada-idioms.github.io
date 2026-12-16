@@ -184,11 +184,11 @@ input[type=text]:focus{border-color:#33b5e0}
 .cert .tenses span{font-size:11px;font-weight:900;letter-spacing:.4px;padding:5px 9px;border-radius:99px;
   background:#eaf6fb;color:#0b6f96;border:1px solid #cbe8f3}
 .cert .score{font-size:15px;font-weight:900;color:#a8791b;margin:2px 0 10px}
-.cert .sig{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px;text-align:left}
+.cert .sig{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:6px;text-align:left}
 .cert .sig .s1{flex:1}
 .cert .sig .nm{font-family:"Snell Roundhand","Brush Script MT","Segoe Script","Apple Chancery","Lucida Handwriting",cursive;font-size:22px;color:#0b3f5e;line-height:1}
 .cert .sig .ln{border-top:1.5px solid #b9a06a;margin-top:3px;padding-top:3px;font-size:11px;color:#6b5a33;letter-spacing:.3px}
-.cert .sig img{width:54px;height:auto;flex:0 0 auto}
+.cert .sig img{width:46px;height:auto;flex:0 0 auto}
 .cert .date{font-size:11.5px;color:#6b5a33;margin-top:10px;letter-spacing:.4px}
 .confetti{position:absolute;font-size:18px;animation:fall 1.8s linear forwards;pointer-events:none}
 @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(320px) rotate(300deg);opacity:0}}
@@ -529,6 +529,7 @@ function certificate(){
   var ds=d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
   $('brand').textContent='Certificate';
   $('prog').style.width='100%';
+  setFoot('');
   var pct=Math.round(S.score/30*100);
   var msg = pct>=90?'Outstanding work!':pct>=70?'Very good work!':'Good effort — keep practising!';
   $('screen').innerHTML=
@@ -580,4 +581,4 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ return 
 })();
 </script>
 </body>
-             </html>
+           </html>
