@@ -316,7 +316,34 @@ function ac(){
   if(AC.state!=='running'){ try{ AC.resume() }catch(e){} }
   return AC;
 }
+var KEEP=null;
+function silentWav(){
+  var sr=8000, n=Math.round(sr*0.35), bytes=44+n*2;
+  var buf=new ArrayBuffer(bytes), v=new DataView(buf);
+  function str(o,x){ for(var i=0;i<x.length;i++) v.setUint8(o+i,x.charCodeAt(i)) }
+  str(0,'RIFF'); v.setUint32(4,bytes-8,true); str(8,'WAVE'); str(12,'fmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  str(36,'data'); v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){ v.setInt16(44+i*2,(i%2?1:-1),true) }
+  var b=new Uint8Array(buf), s2='';
+  for(var j=0;j<b.length;j++) s2+=String.fromCharCode(b[j]);
+  return 'data:audio/wav;base64,'+btoa(s2);
+}
+function keepAlive(){
+  if(KEEP){ if(KEEP.paused){ try{ var pp=KEEP.play(); if(pp&&pp.catch) pp.catch(function(){}) }catch(e){} } return }
+  try{
+    KEEP=document.createElement('audio');
+    KEEP.src=silentWav();
+    KEEP.loop=true; KEEP.preload='auto'; KEEP.volume=1;
+    KEEP.setAttribute('playsinline',''); KEEP.setAttribute('webkit-playsinline','');
+    KEEP.style.display='none';
+    document.body.appendChild(KEEP);
+    var pr=KEEP.play(); if(pr&&pr.catch) pr.catch(function(){});
+  }catch(e){}
+}
 function unlockAudio(){
+  keepAlive();
   var c=ac(); if(!c) return;
   if(AUDIO_OK && c.state==='running') return;
   try{
@@ -358,7 +385,7 @@ function fanfare(){ if(!S.sound) return; var c=ready(); if(!c) return;
     g.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.36); });
 }
-window.__audio={ get state(){ return AC?AC.state:'none' }, get unlocked(){ return AUDIO_OK }, get on(){ return S.sound } };
+window.__audio={ get state(){ return AC?AC.state:'none' }, get unlocked(){ return AUDIO_OK }, get on(){ return S.sound }, get keep(){ return KEEP?{paused:KEEP.paused,t:KEEP.currentTime,loop:KEEP.loop,src:KEEP.src.slice(0,30)}:null } };
 function buzz(ms){ if(navigator.vibrate){ try{ navigator.vibrate(ms) }catch(e){} } }
 
 /* ---------- footer helper ---------- */
@@ -604,6 +631,7 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ return 
     if(S.sound){ unlockAudio(); ding(); }
   });
   document.addEventListener('gesturestart',function(e){ e.preventDefault() });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ unlockAudio() } });
   render();
 })();
 </script>
