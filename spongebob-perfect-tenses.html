@@ -441,7 +441,7 @@ function pick(i){
   if(ok){
     t.innerHTML=PRAISE[Math.floor(Math.random()*PRAISE.length)]+'<span>'+item.why+'</span>';
   }else{
-    t.innerHTML='Not quite.'+'<span>'+item.why+'</span>';
+    t.innerHTML='Not quite. The answer is “'+item.opts[item.a]+'”.<span>'+item.why+'</span>';
   }
   setTimeout(function(){ fb.scrollIntoView({block:'nearest',behavior:'smooth'}) },60);
   var last=(S.qi>=S.list.length-1);
@@ -501,7 +501,8 @@ function popGame(){
       '<p>'+(full?'You popped all '+TARGET+' corns with time to spare.':'You popped '+pops+' corns in 30 seconds.')+'</p></div>';
     stage.appendChild(ov);
     var b=document.createElement('button'); b.className='btn'; b.style.marginTop='6px';
-    b.textContent=(STEPS[S.step+1]&&STEPS[S.step+1].k==='cert')?'See my certificate':'Next tense';
+    var nk=STEPS[S.step+1]?STEPS[S.step+1].k:'';
+    b.textContent=(nk==='cert')?'See my certificate':(nk==='final')?'Start the final quiz':'Next tense';
     b.addEventListener('click',function(){ next() });
     ov.querySelector('.card').appendChild(b);
   }
@@ -578,4 +579,4 @@ function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ return 
 })();
 </script>
 </body>
-</html>
+  </html>
